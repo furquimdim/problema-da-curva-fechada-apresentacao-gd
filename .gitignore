@@ -1,0 +1,22 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# Lean 4 / Lake build artifacts
+lean/.lake/
+*.olean
+*.ilean
+*.trace
+
+# OS / Editor
+.DS_Store
+Thumbs.db
