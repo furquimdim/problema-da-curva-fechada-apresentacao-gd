@@ -1,0 +1,543 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\renewcommand{\refname}{Refer\^encias}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\appendixname}{Ap\^endice}
+\renewcommand{\abstractname}{Resumo}
+
+\usepackage[margin=2.5cm]{geometry}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\usepackage{amsmath,amssymb,amsthm}
+\renewcommand{\proofname}{Demonstra\c{c}\~ao}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{hyperref}
+
+\clubpenalty=10000
+\widowpenalty=10000
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdftitle={O Problema da Curva Fechada em R3: Nota Tecnica Preparatoria e Estudo de Caso Diagnostico sobre a Familia (kappa0, 2 alpha cos s)},
+  pdfsubject={Geometria Diferencial, Teoria de Galois Diferencial, Serie de Magnus e Peano-Baker em SU(2)},
+  pdfkeywords={curva fechada em R3, Frenet-Serret, referencial de Bishop, algoritmo de Kovacic, serie de Magnus, Fenchel, Peano-Baker, SU(2), funcao de Bessel, funcao de Struve}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}[theorem]{Proposi\c{c}\~ao}
+\newtheorem{corollary}[theorem]{Corol\'ario}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Defini\c{c}\~ao}
+\newtheorem{problem}{Problema}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Observa\c{c}\~ao}
+
+\title{\textbf{O Problema da Curva Fechada em \texorpdfstring{$\mathbb{R}^3$}{R3}:}\\
+\large Nota T\'ecnica Preparat\'oria e Estudo de Caso Diagn\'ostico sobre a Fam\'ilia \texorpdfstring{$(\kappa_0, 2\alpha\cos s)$}{(kappa0, 2 alpha cos s)}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.0cm}
+
+\begin{abstract}
+Esta nota t\'ecnica preparat\'oria organiza resultados cl\'assicos e contempor\^aneos sobre o Problema da Curva Fechada em $\mathbb{R}^3$ sob uma formula\c{c}\~ao espinorial unificada em $\mathrm{SU}(2)$ e $\mathrm{SE}(3)$, acompanhada de um estudo de caso diagn\'ostico sobre a fam\'ilia-teste de dois par\^ametros $\kappa(s)\equiv \kappa_0$, $\tau(s)=2\alpha\cos s$. Os seis teoremas reunidos cobrem:
+(1)~obstru\c{c}\~ao de Picard--Vessiot (algoritmo de Kovacic) para a fam\'ilia $\kappa(s)\equiv \kappa_0>0$ e $\tau(s)=2\alpha\cos s$ ($\alpha\neq 0$), mostrando $\mathrm{Gal}=\mathrm{SL}_2(\mathbb{C})$ no gauge de Frenet--Serret sobre $\mathbb{C}(e^{is})$;
+(2)~viola\c{c}\~ao universal do crit\'erio cl\'assico suficiente de converg\^encia da s\'erie de Magnus ($\int_0^L\|\Omega_B\|_2\,ds<\pi$) via Teorema de Fenchel ($\int_0^L\kappa\,ds\ge 2\pi>\pi$, e $\int_0^L\|M_B\|_2\,ds\ge\pi$ em $\mathfrak{su}(2)$);
+(3)~caracteriza\c{c}\~ao necess\'aria e suficiente globalmente convergente por integrais iteradas (s\'erie de Peano--Baker em $\mathrm{SU}(2)$, equivalente \`a integra\c{c}\~ao da EDO e \`a transformada de Fourier n\~ao-linear cont\'inua em $\xi=0$), com cota $R_N\le K_L^N/N!$ sob $N\ge 2K_L$;
+(4)~cota inteira $|\Delta(\kappa_0,\alpha)|\le 2\exp(\pi|\kappa_0|+4|\alpha|)$, densidade de Zariski em $\mathbb{R}^2$ e n\~ao-algebricidade global do l\'ocus de fechamento do referencial (N\'ivel~2) $\mathcal{L}_{\mathrm{ref}}$ na fam\'ilia $(\kappa_0,2\alpha\cos s)$;
+(5)~n\~ao-Liouvillianidade param\'etrica do discriminante de Floquet $\Delta(\kappa_0,\alpha)$ na classe $\mathcal{C}_{\mathrm{reg}}$ de torres de germes regulares n\~ao-ramificados em $\kappa_0=0$ via $\partial^2_{\kappa_0}\Delta|_{0}=-2\pi^2 J_0(2\alpha)^2$; e
+(6)~an\'alise do deslocamento de posi\c{c}\~ao em $\mathrm{SE}(3)$ via varia\c{c}\~ao de 1.\textsuperscript{a} ordem $\partial_{\kappa_0}\Delta\gamma|_0=(0,\,2\pi^2 J_0(2\alpha),\,\pi^2\mathbf{H}_0(2\alpha))$, redu\c{c}\~ao por simetria $\Delta\gamma_2\equiv 0$ sobre o ramo $\Delta=2$, e exclus\~ao incondicional de potenciais \emph{finite-gap} de todo g\^enero $g\ge 0$ para $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$.
+A verifica\c{c}\~ao num\'erica heur\'istica em ponto flutuante encontra-se no Ap\^endice~\ref{app:numerico}, e o registro t\'ecnico da formaliza\c{c}\~ao em Lean~4 + Mathlib~v4.21.0 consta no Ap\^endice~\ref{app:lean}.
+\end{abstract}
+
+\section{O Problema da Curva Fechada em sua Generalidade e Arcabou\c{c}o Espinorial}
+
+\subsection{Enunciado geral do problema}
+
+Pelo Teorema Fundamental das Curvas Espaciais~\cite{darboux1887,fenchel1951}, os invariantes diferenciais locais determinam uma curva espacial em $\mathbb{R}^3$ a menos de movimentos r\'igidos em $\mathrm{SE}(3)$. A quest\~ao de caracterizar o fechamento global a partir desses dados intr\'insecos foi formulada classicamente por Efimov~\cite{efimov1947} e Fenchel~\cite{fenchel1951}. Em sua formula\c{c}\~ao geral, o Problema da Curva Fechada em $\mathbb{R}^3$ pode ser enunciado como segue.
+
+\begin{problem}[Problema da Curva Fechada em $\mathbb{R}^3$ em sua generalidade]\label{prob:geral}
+Seja $L>0$ um per\'iodo fixado. Considere dados intr\'insecos sobre $[0,L]$:
+\begin{itemize}
+\item no regime cl\'assico de Frenet--Serret, um par de fun\c{c}\~oes $L$-peri\'odicas $(\kappa,\tau)$ (por exemplo em $C^\infty_{\mathrm{per}}$, ou em classes de regularidade mais baixas como $W^{1,1}_{\mathrm{per}}\times L^1_{\mathrm{per}}$ com $\kappa(s)>0$ em todo $[0,L]$, logo $\inf\kappa>0$); ou,
+\item mais geralmente, eliminando singularidades em pontos de inflex\~ao ($\kappa=0$) mediante o referencial de transporte paralelo de Bishop~\cite{bishop1975}, a curvatura complexa de Hasimoto--Bishop~\cite{hasimoto1972} $\psi(s)=k_1(s)+ik_2(s)$ (em $L^1([0,L];\mathbb{C})$ ou $C^r$) equipada com um \^angulo de holonomia normal $\theta_B\in\mathbb{R}/2\pi\mathbb{Z}$ sob a condi\c{c}\~ao de quase-periodicidade $\psi(s+L)=e^{-i\theta_B}\psi(s)$.
+\end{itemize}
+Determinar condi\c{c}\~oes necess\'arias e suficientes \emph{efetivas}, expressas diretamente em termos dos dados intr\'insecos $(\kappa,\tau)$ ou $\psi$ e \emph{sem integrar o sistema diferencial do referencial em $\mathrm{SE}(3)$}, que caracterizem quando a curva espacial integral $\gamma:\mathbb{R}\to\mathbb{R}^3$ parametrizada por comprimento de arco ($\|\gamma'(s)\|_2=1$) \'e fechada em $\mathbb{R}^3$ --- seja no per\'iodo base $L$ ou em multiper\'iodos $nL$ ($n\ge 2$), distinguindo imers\~oes regulares (que admitem autointerse\c{c}\~oes) de mergulhos injetivos (n\'os suaves sem autointerse\c{c}\~oes).
+\end{problem}
+
+A exig\^encia de condi\c{c}\~oes ``efetivas sem integrar a EDO'' possui car\'ater meta-matem\'atico, dependendo da classe de opera\c{c}\~oes admiss\'iveis (quadraturas/fun\c{c}\~oes Liouvillianas, equa\c{c}\~oes alg\'ebricas, momentos integrais finitos ou invariantes espectrais).
+
+\noindent\textbf{Escopo e posicionamento bibliogr\'afico.} O Problema~\ref{prob:geral} permanece em aberto em sua generalidade: n\~ao se conhece uma caracteriza\c{c}\~ao fechada em $\mathrm{SE}(3)$ que dispense a integra\c{c}\~ao da EDO do referencial (ou de seu espectro equivalente), tampouco uma obstru\c{c}\~ao universal sobre espa\c{c}os funcionais naturais de dados intr\'insecos. O presente texto tem car\'ater de nota t\'ecnica preparat\'oria e estudo de caso diagn\'ostico: organiza em nota\c{c}\~ao espinorial unificada resultados j\'a demonstrados na literatura e corol\'arios imediatos (Se\c{c}\~ao~1, Teoremas~1--5 e Teorema~6a) e destaca duas observa\c{c}\~oes pontuais restritas \`a fam\'ilia-teste $\kappa(s)\equiv\kappa_0$, $\tau(s)=2\alpha\cos s$ que figuram como \emph{ausentes na literatura consultada} --- a sobreviv\^encia integral de $\pi^2\mathbf{H}_0(2\alpha)$ em $\partial_{\kappa_0}\Delta\gamma(0,\alpha)$ em $\mathrm{SE}(3)$ com redu\c{c}\~ao $\Delta\gamma_2\equiv 0$ sobre $\Delta=2$ (Teorema~\ref{thm:t6}(b)) e a exclus\~ao \emph{finite-gap} incondicional de todo g\^enero $g\ge 0$ para $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$ (Teorema~\ref{thm:t6}(c)). A Tabela~\ref{tab:literatura} resume esse posicionamento item a item.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Resultado & Posicionamento frente \`a literatura & Refer\^encias prim\'arias citadas & Papel neste documento \\
+\midrule
+Se\c{c}\~ao~1 (Frenet, Bishop, $\mathrm{SU}(2)$, periodicidade) & S\'intese / revis\~ao (cl\'assico) & \cite{darboux1887,serret1851,frenet1852,efimov1947,fenchel1951,hasimoto1972,bishop1975,zakharov1972,lamb1977,sym1985,grinevich1997,torres2004,calugareanu1959,white1969,fuller1971} & Arena funcional unificada em $\mathrm{SU}(2)$/$\mathrm{SE}(3)$ e hierarquia de tr\^es n\'iveis. \\
+Teorema~1 (Kovacic em $\kappa_0, 2\alpha\cos s$) & Especializa\c{c}\~ao (demonstrado na literatura) & \cite{darboux1887,kolchin1968,kovacic1986,duval1992,singer1993,ulmer1996,moralesruiz1999,vanderput2003,blazquezsanz2023} & Verifica\c{c}\~ao uniforme da subfam\'ilia geom\'etrica sem corte de ramo. \\
+Teorema~2 (Magnus--Fenchel) & Corol\'ario / s\'intese direta & \cite{fenchel1929,borsuk1947,horn1971,sullivan2008,magnus1954,iserles2000,casas2007,moan2008,blanes2009,lakos2017,lakos2019ii,lakos2019iii,lakos2023,lakos2024} & Combina\c{c}\~ao direta de Fenchel com o crit\'erio suficiente $\pi$ de Magnus. \\
+Teorema~3 (Peano--Baker em $\mathrm{SU}(2)$) & Reformula\c{c}\~ao / s\'intese (demonstrado na literatura) & \cite{schmeidler1956,chen1977,hwang1981,tsai2005,baake2011,tao2012,giusteri2018} & S\'intese espinorial em $L^1$ com cota expl\'icita de cauda (equivalente \`a EDO). \\
+Teorema~4 (Densidade de Zariski de $\mathcal{L}_{\mathrm{ref}}$) & Corol\'ario (meio per\'iodo em~\cite{schmidt2019} e inteireza) & \cite{magnus1966,osgood1899,hartogs1906,xie2010,schmidt2019,karcher2020,karcher2021} & Cota inteira $2e^{\pi|\kappa_0|+4|\alpha|}$, densidade de Zariski em $\mathbb{R}^2$ e n\~ao-algebricidade de N\'ivel~2 ($\mathcal{L}_{\mathrm{ref}}$). \\
+Teorema~5 (Obstru\c{c}\~ao via Bessel $J_0$) & Corol\'ario / combina\c{c}\~ao em $\mathcal{C}_{\mathrm{reg}}$ & \cite{liouville1841,watson1944,shirley1965,kolchin1968,kovacic1986,grossmann1991,grifoni1998,barata2000,xie2010,schmidt2019} & Combina\c{c}\~ao de $-2\pi^2 J_0(2\alpha)^2$ com Kovacic sobre torres $\mathcal{C}_{\mathrm{reg}}$ em $\kappa_0=0$. \\
+Teorema~6a (EDO de Struve $\mathbf{H}_0$) & Cl\'assico (demonstrado na literatura) & \cite{watson1944,dlmf} & Preliminar direto sobre a EDO n\~ao-homog\^enea de $\mathbf{H}_0$. \\
+Teorema~6b (Varia\c{c}\~ao em $\mathrm{SE}(3)$ e $\Delta\gamma_2\equiv 0$) & Observa\c{c}\~ao pontual em $\mathrm{SE}(3)$ & \cite{schmidt2019,karcher2020,karcher2021,zeng2019,barnes2022,nelson2023} & Sobreviv\^encia de $\pi^2\mathbf{H}_0(2\alpha)$ na 3.\textsuperscript{a} coordenada de $\partial_{\kappa_0}\Delta\gamma|_0$ em $\mathrm{SE}(3)$ e redu\c{c}\~ao $\Delta\gamma_2\equiv 0$ sobre $\Delta=2$. \\
+Teorema~6c (Exclus\~ao \emph{finite-gap} $g\ge 0$) & Observa\c{c}\~ao pontual (exclus\~ao $g\ge 0$) & \cite{dlmf,its1976,grinevich1997,grinevich2001,gesztesy2003,matveev2008,bertola2017,klein2020,hayman1964,nevanlinna1970} & Exclus\~ao \emph{finite-gap} incondicional $g\ge 0$ para $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$ via Its--Kotlyarov e Nevanlinna ($\rho\le 2$ vs.\ $\rho=\infty$). \\
+\bottomrule
+\end{tabular}
+\caption{Posicionamento bibliogr\'afico dos resultados reunidos nas Se\c{c}\~oes~1--7, distinguindo s\'intese e corol\'arios da literatura das observa\c{c}\~oes pontuais na fam\'ilia-teste $(\kappa_0,2\alpha\cos s)$.}
+\label{tab:literatura}
+\end{table}
+
+\subsection{Arcabou\c{c}o diferencial, levantamento espinorial e n\'iveis de fechamento}
+
+No regime cl\'assico de Frenet--Serret~\cite{serret1851,frenet1852}, duas fun\c{c}\~oes suaves $(\kappa(s),\tau(s))$ com $\kappa(s)>0$ determinam uma curva $\gamma:\mathbb{R}\to\mathbb{R}^3$ parametrizada por comprimento de arco cujo referencial $F_{\mathrm{FS}}(s)=[T(s),N(s),B(s)]\in\mathrm{SO}(3)$ evolui segundo
+\[
+F_{\mathrm{FS}}'(s) = F_{\mathrm{FS}}(s)\,\Omega_{\mathrm{FS}}(s), \qquad
+\Omega_{\mathrm{FS}}(s) = \begin{pmatrix} 0 & -\kappa(s) & 0 \\ \kappa(s) & 0 & -\tau(s) \\ 0 & \tau(s) & 0 \end{pmatrix} \in \mathfrak{so}(3),
+\]
+na conven\c{c}\~ao $T'=\kappa N$, $N'=-\kappa T+\tau B$ e $B'=-\tau N$. No caso planar ($\tau\equiv 0$), o problema admite solu\c{c}\~ao elementar por quadraturas: definindo $\vartheta(s)=\int_0^s \kappa(\xi)\,d\xi$, a curva fecha com per\'iodo $L$ se e somente se $\vartheta(L)\in 2\pi\mathbb{Z}$ e $\int_0^L e^{i\vartheta(s)}\,ds=0$. Em $\mathbb{R}^3$, contudo, a evolu\c{c}\~ao do referencial ocorre no grupo n\~ao-abeliano $\mathrm{SO}(3)$. Na literatura, o problema admite caracteriza\c{c}\~oes geom\'etricas expl\'icitas via indicatrizes esf\'ericas (Fenchel~\cite{fenchel1930,fenchel1951} para a indicatriz tangente, exigindo $0\in\operatorname{relint}(\operatorname{conv}(T(S^1)))$ --- isto \'e, interior em $\mathbb{R}^3$ para curvas n\~ao-planares e c\'irculo m\'aximo no caso planar --- e Weiner~\cite{weiner1974,weiner1977} para tor\c{c}\~ao constante; ver tamb\'em~\cite{arroyo2008} no caso planar), crit\'erios integrais de fechamento por itera\c{c}\~ao ou s\'eries em $\mathrm{SO}(3)$ e $\mathfrak{se}(3)$~\cite{schmeidler1956,hwang1981,giusteri2018}, constru\c{c}\~oes el\'asticas, variacionais e de fluxo binormal~\cite{langer1984,langer1984jdg,langer1985,ivey1999,arroyo2017}, constru\c{c}\~oes expl\'icitas de curvas e n\'os de curvatura ou tor\c{c}\~ao constante~\cite{koch1998,mcatee2007,bates2013}, teoremas de exist\^encia por $h$-princ\'ipio para curvatura constante, tor\c{c}\~ao constante e curvatura prescrita suficientemente grande (estritamente maior que a da curva aproximada)~\cite{ghomi2007,wasem2016,ghomi2024,raffaelli2024,ghomi2025} (estando~\cite{ghomi2025} em status de \emph{preprint}), constru\c{c}\~oes de curvas espaciais fechadas com singularidades geradas por curvatura e tor\c{c}\~ao peri\'odicas~\cite{bamba2026}, al\'em de aproxima\c{c}\~oes densas por curvas \emph{finite-gap} para curvas suficientemente suaves~\cite{grinevich1997,grinevich2001} e na norma $W^{2,2}$ em $\mathbb{R}^3$, $\mathbb{H}^3$ e formas espaciais~2D~\cite{klein2020,klein2020b}.
+
+Para eliminar singularidades em pontos de inflex\~ao ($\kappa(s)=0$), adota-se o referencial de transporte paralelo de Bishop~\cite{bishop1975}, $F_B(s)=[T(s),U_1(s),U_2(s)]\in\mathrm{SO}(3)$, com curvatura complexa de Hasimoto--Bishop~\cite{hasimoto1972} $\psi(s)=k_1(s)+ik_2(s)$ ($\kappa=|\psi|$, e $\psi=\kappa\exp\!\bigl(i\int_0^s \tau\,d\xi\bigr)$ quando $\kappa>0$):
+\[
+F_B'(s) = F_B(s)\,\Omega_B(s), \qquad
+\Omega_B(s) = \begin{pmatrix} 0 & -k_1(s) & -k_2(s) \\ k_1(s) & 0 & 0 \\ k_2(s) & 0 & 0 \end{pmatrix}, \qquad
+\gamma'(s) = F_B(s)e_1.
+\]
+Seguindo a formula\c{c}\~ao espinorial cl\'assica de curvas espaciais em $\mathrm{SU}(2)$~\cite{lamb1977,sym1985,grinevich1997,torres2004}, levanta-se a evolu\c{c}\~ao real para o recobrimento duplo $\mathrm{SU}(2)\to\mathrm{SO}(3)$: a matriz $U(s)=\bigl(\begin{smallmatrix}a(s) & -\overline{b(s)}\\ b(s) & \overline{a(s)}\end{smallmatrix}\bigr)\in\mathrm{SU}(2)$ satisfaz a EDO linear \`a direita $U'(s)=U(s)M_B(s)$ com gerador $M_B(s)=\frac{1}{2}\bigl(\begin{smallmatrix}0 & -\overline{\psi(s)}\\ \psi(s) & 0\end{smallmatrix}\bigr)\in\mathfrak{su}(2)$, equivalente ao sistema de Zakharov--Shabat~\cite{zakharov1972}:
+\[
+a'(s) = -\tfrac{1}{2}\psi(s)\overline{b(s)}, \qquad
+b'(s) = \tfrac{1}{2}\psi(s)\overline{a(s)}, \qquad
+a(0)=1,\quad b(0)=0,\quad |a(s)|^2+|b(s)|^2=1.
+\]
+Identificando $\mathbb{R}^3$ com o espa\c{c}o das matrizes hermitianas de tra\c{c}o nulo na base de Pauli $(\sigma_3,\sigma_1,\sigma_2)$ ($v\leftrightarrow v_1\sigma_3+v_2\sigma_1+v_3\sigma_2$), a a\c{c}\~ao adjunta $E\mapsto U(s)E U(s)^*$ projeta $U(s)$ sobre $F_B(s)$ e expressa o vetor tangente unit\'ario $T(s)=F_B(s)e_1$ (via $U(s)\sigma_3 U(s)^*$, em conex\~ao direta com a fibra\c{c}\~ao de Hopf~\cite{hopf1931} e a \'area de toros de Hopf em~\cite{pinkall1985}) exatamente como:
+\[
+T(s) = \Bigl(|a(s)|^2 - |b(s)|^2,\; 2\operatorname{Re}\bigl(\overline{a(s)}b(s)\bigr),\; 2\operatorname{Im}\bigl(\overline{a(s)}b(s)\bigr)\Bigr) \in S^2.
+\]
+
+\noindent\textbf{Separa\c{c}\~ao de regimes de grupo ($\mathrm{SU}(2)$ vs.\ $\mathrm{SL}_2(\mathbb{C})$).} Ao longo da exposi\c{c}\~ao distinguem-se dois regimes:
+\begin{enumerate}
+\item \textbf{Regime real compacto ($\kappa,\tau$ reais, $s\in\mathbb{R}$):} a matriz geradora espinorial pertence \`a \'algebra compacta $\mathfrak{su}(2)$, a matriz fundamental $U(s)$ evolui em $\mathrm{SU}(2)$ e projeta-se via recobrimento duplo $\mathrm{SU}(2)\to\mathrm{SO}(3)$ com n\'ucleo $\{\pm I_2\}$.
+\item \textbf{Regime complexificado de Picard--Vessiot ($\kappa_0,\alpha\in\mathbb{C}$, $z=e^{is}\in\mathbb{C}^*$):} ao estender analiticamente os par\^ametros ou passar \`a teoria diferencial de Galois~\cite{kolchin1968,vanderput2003} sobre $\mathbb{C}(z)$, o gerador tem tra\c{c}o nulo e pertence a $\mathfrak{sl}_2(\mathbb{C})$; a matriz fundamental, a monodromia e o grupo de Galois diferencial residem em $\mathrm{SL}_2(\mathbb{C})$, projetando-se em $\mathrm{PSL}_2(\mathbb{C})=\mathrm{SL}_2(\mathbb{C})/\{\pm I_2\}\cong\mathrm{SO}_3(\mathbb{C})$.
+\end{enumerate}
+
+\noindent\textbf{Hierarquia dos tr\^es n\'iveis de fechamento e periodicidade global.} Para dados $L$-peri\'odicos $(\kappa,\tau)$ com holonomia normal $\theta_B = -\int_0^L \tau(s)\,ds$ (relacionada ao n\'umero de tor\c{c}\~ao/\emph{twist} e de enlace na f\'ormula cl\'assica de C\u{a}lug\u{a}reanu--White--Fuller~\cite{calugareanu1959,white1969,fuller1971}), distinguem-se tr\^es n\'iveis de fechamento no regime real $\mathrm{SU}(2)\to\mathrm{SO}(3)$:
+\begin{enumerate}
+\item \textbf{N\'ivel~1 --- Fechamento de tangente ($T(L)=T(0)$):} equivale unicamente a $b(L)=0$ (a matriz $U(L)=\operatorname{diag}(a(L),\overline{a(L)})$ fixa $e_1$, podendo por\'em rotacionar o plano normal).
+\item \textbf{N\'ivel~2 --- Fechamento do referencial completo ($F(L)=F(0)$, implicando $T(s+L)=T(s)$ para todo $s\in\mathbb{R}$):} exige $b(L)=0$ e a compatibilidade de holonomia normal $a(L)^2=e^{-i\theta_B}$ (quando $\theta_B=0$, isso equivale a $U(L)=\pm I_2$, ou equivalentemente $\Delta=\operatorname{tr}U(L)=\pm 2$ em $\mathrm{SU}(2)$).
+\item \textbf{N\'ivel~3 --- Fechamento de posi\c{c}\~ao ($\gamma(L)=\gamma(0)$):} isoladamente equivale ao anulamento do deslocamento l\'iquido $\Delta\gamma := \int_0^L T(s)\,ds = 0$; combinado ao N\'ivel~2, caracteriza o fechamento integral da curva enquadrada.
+\end{enumerate}
+No regime suave $C^\infty$ de Frenet--Serret ($\kappa>0$ e $(\kappa,\tau)$ $L$-peri\'odicas em $\mathbb{R}$), o invariante matricial $G(s):=F(s+L)F(s)^T$ satisfaz $G'(s)=F(s+L)\bigl(\Omega_{\mathrm{FS}}(s+L)-\Omega_{\mathrm{FS}}(s)\bigr)F(s)^T=0$, logo $G(s)\equiv G(0)=F(L)F(0)^T$. Disso decorre imediatamente que o fechamento nos extremos ($F(L)=F(0)$ e $\gamma(L)=\gamma(0)$) equivale \`a $L$-periodicidade global $F(s+L)=F(s)$ e $\gamma(s+L)=\gamma(s)$ para todo $s\in\mathbb{R}$. De forma an\'aloga, definindo a rota\c{c}\~ao normal $R_1(\phi):=\bigl(\begin{smallmatrix}1&0&0\\0&\cos\phi&-\sin\phi\\0&\sin\phi&\cos\phi\end{smallmatrix}\bigr)\in\mathrm{SO}(3)$, no regime de Bishop sob quase-periodicidade $\psi(s+L)=e^{-i\theta_B}\psi(s)$ o invariante $F_B(s+L)R_1(\theta_B)^T F_B(s)^T$ \'e constante; logo, se $F_B(L)=F_B(0)R_1(\theta_B)$ e $\gamma(L)=\gamma(0)$, seguem $F_B(s+L)=F_B(s)R_1(\theta_B)$ e $\gamma(s+L)=\gamma(s)$ em todo $\mathbb{R}$. No Ap\^endice~\ref{app:lean}, o teorema formal \texttt{bishop\_global\_periodicity} certifica precisamente essa implica\c{c}\~ao direta ($\to$) no regime cl\'assico (sem cobrir a equival\^encia no regime $L^1$).
+
+\medskip
+\noindent\textbf{Escopo geom\'etrico frente a frentes correlatas da literatura.} Os resultados reunidos nas Se\c{c}\~oes~2--7 tratam da vers\~ao cl\'assica para \emph{imers\~oes regulares} de per\'iodo fixo $L>0$~\cite{efimov1947,fenchel1951,schmeidler1956,hwang1981}: permitem-se autointerse\c{c}\~oes (ao contr\'ario de n\'os mergulhados, onde F\'ary~\cite{fary1949} e Milnor~\cite{milnor1950} imp\~oem $\int_0^L\kappa\,ds>4\pi$) e exige-se fechamento no per\'iodo base $L$ (n\~ao fechamento multiperi\'odico $nL$ como em~\cite{arroyo2008,karcher2021}, onde $\Delta\in 2\cos(\pi\mathbb{Q})$), sem cobrir curvas frontais singulares ($\gamma'=0$) de~\cite{bamba2026}. Na formula\c{c}\~ao de Bishop, $\theta_B$ \'e fixado \emph{a priori} e a quase-periodicidade $\psi(s+L)=e^{-i\theta_B}\psi(s)$ \'e usada para periodicidade global (n\~ao nas estimativas locais em $[0,L]$ dos Teoremas~2 e~3). As obstru\c{c}\~oes dos Teoremas~1 e~4--6 aplicam-se \`a prescri\c{c}\~ao simult\^anea de $(\kappa,\tau)$ na fam\'ilia-teste $(\kappa_0,2\alpha\cos s)$ em per\'iodo fixo; quando apenas um invariante \'e prescrito, prevalecem princ\'ipios $h$ $C^1$-densos e constru\c{c}\~oes flex\'iveis~\cite{weiner1974,weiner1977,koch1998,ghomi2007,mcatee2007,bates2013,wasem2016,ghomi2024,raffaelli2024,ghomi2025}, e n\~ao h\'a contradi\c{c}\~ao com fam\'ilias integr\'aveis especiais classificadas por fun\c{c}\~oes el\'ipticas ($g=1$) ou de g\^enero finito~\cite{langer1984,langer1984jdg,langer1985,ivey1999,sym1985,bobenko1994,calini1998,calini2005,musso2017,arroyo2017}.
+
+\section{Teorema 1: Obstru\c{c}\~ao de Picard--Vessiot (Algoritmo de Kovacic)}
+
+\begin{remark}[Atribui\c{c}\~ao bibliogr\'afica e fronteira formal]
+O Teorema~1 especializa resultados estabelecidos da literatura: a redu\c{c}\~ao de Frenet--Serret a equa\c{c}\~oes de Riccati e lineares de 2.\textsuperscript{a} ordem remonta a Darboux~\cite{darboux1887}, o algoritmo de Kovacic foi estabelecido em~\cite{kovacic1986} (no arcabou\c{c}o geral de~\cite{kolchin1968,moralesruiz1999,vanderput2003,acostahumanez2011} e da segunda pot\^encia sim\'etrica $L_3$ de~\cite{singer1993,ulmer1996}), e a integrabilidade da equa\c{c}\~ao de Heun duplamente confluente (DCHE) \'e classificada em~\cite{duval1992,blazquezsanz2023} (para a redu\c{c}\~ao do sistema de dois n\'iveis associado \`a equa\c{c}\~ao de Heun, ver~\cite{xie2010}; em contextos correlatos de transforma\c{c}\~oes de Darboux em $\mathfrak{so}(3)$ e sistemas de Zakharov--Shabat com potenciais decrescentes no infinito, ver~\cite{acostahumanez2023,yagasaki2021,yagasaki2025}). Na formaliza\c{c}\~ao do Ap\^endice~\ref{app:lean}, \texttt{Statement\_T1.lean} verifica no kernel os Casos~1--2 de Kovacic e os limites assint\'oticos de irregularidade do Caso~3, permanecendo na camada anal\'itica a exclus\~ao de grupos finitos primitivos no Caso~3, a invari\^ancia sob $z^{1/2}$, a proje\c{c}\~ao $\mathrm{PSL}_2(\mathbb{C})\cong\mathrm{SO}_3(\mathbb{C})$ para o referencial $F(s)$ e o prolongamento anal\'itico na ponte \texttt{slitPlane}.
+\end{remark}
+
+\begin{theorem}[N\~ao-Integrabilidade Liouvilliana da EDO de Frenet--Serret]\label{thm:t1}
+Considere a fam\'ilia suave $2\pi$-peri\'odica $\kappa(s)\equiv\kappa_0>0$ e $\tau(s)=2\alpha\cos s$ com $\alpha\in\mathbb{R}\setminus\{0\}$. No regime complexificado sobre o corpo diferencial $K=\mathbb{C}(e^{is})$, o grupo de Galois diferencial da equa\c{c}\~ao espinorial associada no gauge de Frenet--Serret \'e exatamente $\mathrm{SL}_2(\mathbb{C})$ (com proje\c{c}\~ao $\mathrm{PSL}_2(\mathbb{C})$ sobre o referencial) para todo $\kappa_0>0$ e $\alpha\neq 0$. Logo o referencial real $F(s)\in\mathrm{SO}(3)$ (tanto de Frenet--Serret quanto de Bishop) n\~ao admite nenhuma solu\c{c}\~ao Liouvilliana sobre $\mathbb{C}(e^{is})$.
+\end{theorem}
+
+\begin{proof}
+A partir do sistema espinorial de Bishop $a'=-\frac{1}{2}\psi\overline{b}$, $b'=\frac{1}{2}\psi\overline{a}$, definimos o par linear holomorfo em $(\psi,\overline{\psi})$:
+\[
+\phi_1(s) := a(s), \qquad \phi_2(s) := -\overline{b(s)},
+\]
+que satisfaz $\phi_1' = \frac{1}{2}\psi\phi_2$ e $\phi_2' = -\overline{b'} = -\frac{1}{2}\overline{\psi}a = -\frac{1}{2}\overline{\psi}\phi_1$. Com $\psi(s)=\kappa_0 e^{i\theta(s)}$ onde $\theta'(s)=\tau(s)$, aplicamos a transforma\c{c}\~ao de gauge unit\'aria de Frenet--Serret:
+\[
+\tilde{\phi}_1(s) = e^{-i\theta(s)/2}\phi_1(s), \qquad
+\tilde{\phi}_2(s) = e^{i\theta(s)/2}\phi_2(s) = -e^{i\theta(s)/2}\overline{b(s)},
+\]
+obtendo o sistema de tra\c{c}o nulo em $\mathfrak{su}(2)\subset\mathfrak{sl}_2(\mathbb{C})$ (equivalente, na forma linha \`a direita utilizada na Se\c{c}\~ao~1, a $(\tilde{\phi}_1,\tilde{\phi}_2)'=(\tilde{\phi}_1,\tilde{\phi}_2)A_F(s)^T$):
+\[
+\frac{d}{ds}\begin{pmatrix}\tilde{\phi}_1 \\ \tilde{\phi}_2\end{pmatrix}
+= A_F(s)\begin{pmatrix}\tilde{\phi}_1 \\ \tilde{\phi}_2\end{pmatrix}, \qquad
+A_F(s) := \begin{pmatrix} -\frac{i}{2}\tau(s) & \frac{\kappa_0}{2} \\ -\frac{\kappa_0}{2} & \frac{i}{2}\tau(s) \end{pmatrix}.
+\]
+Como $\kappa_0>0$ \'e constante, a elimina\c{c}\~ao global de $\tilde{\phi}_2$ produz a equa\c{c}\~ao escalar exata de segunda ordem:
+\[
+\tilde{\phi}_1''(s) + \left(\frac{\kappa_0^2+\tau(s)^2}{4} + \frac{i}{2}\tau'(s)\right)\tilde{\phi}_1(s) = 0,
+\]
+cujo grupo de Galois diferencial sobre $\mathbb{C}(z)$ est\'a contido em $\mathrm{SL}_2(\mathbb{C})$ pelo tra\c{c}o nulo de $A_F(s)$ (const\^ancia do wronskiano em $s$). Com $z=e^{is}$ ($\partial_s = iz\partial_z$) e $w(z)=z^{1/2}\tilde{\phi}_1(z)$, obtemos a forma normal $w''(z)=r(z)w(z)$ sobre $\mathbb{C}(z)$, onde
+\[
+r(z) = \frac{\alpha^2}{4} - \frac{\alpha}{2z} + \left(\frac{\kappa_0^2-1}{4}+\frac{\alpha^2}{2}\right)\frac{1}{z^2} + \frac{\alpha}{2z^3} + \frac{\alpha^2}{4z^4},
+\]
+que coincide com a forma reduzida da equa\c{c}\~ao de Heun duplamente confluente (DCHE)~\cite{duval1992,blazquezsanz2023}. Como o fator $z^{1/2}$ da substitui\c{c}\~ao $w(z)=z^{1/2}\tilde{\phi}_1(z)$ \'e alg\'ebrico de grau~$2$ sobre $\mathbb{C}(z)$, o grupo de Galois diferencial da equa\c{c}\~ao em $\tilde{\phi}_1$ e o de $w''=rw$ possuem a mesma componente conexa da identidade~\cite{vanderput2003}: como $\mathrm{Gal}(\tilde{\phi}_1/\mathbb{C}(z))\subseteq\mathrm{SL}_2(\mathbb{C})$, provar $\mathrm{Gal}(w''=rw)=\mathrm{SL}_2(\mathbb{C})$ (grupo conexo sem subgrupos pr\'oprios de \'indice finito) implica $\mathrm{Gal}(\tilde{\phi}_1/\mathbb{C}(z))=\mathrm{SL}_2(\mathbb{C})$ e a n\~ao-Liouvillianidade de $\tilde{\phi}_1$. Aplicam-se os quatro casos mutuamente exclusivos do algoritmo de Kovacic~\cite{kovacic1986} sobre $\mathbb{C}(z)$:
+\begin{itemize}
+\item \textbf{Caso 1 (subgrupo redut\'ivel / Borel):} exige solu\c{c}\~ao racional $\omega\in\mathbb{C}(z)$ de $\omega'+\omega^2=r(z)$. Equilibrando as expans\~oes de Laurent em $z=0$ (polo de ordem $4$) e $z=\infty$ (ordem $0$), os res\'iduos poss\'iveis s\~ao $\beta_0=1+s_0/2$ e $\beta_\infty=-s_\infty/2$ ($s_0,s_\infty\in\{-1,+1\}$), impondo $\deg(P)=\beta_\infty-\beta_0\in\{0,-1,-1,-2\}$. A \'unica escolha n\~ao-negativa \'e $(s_\infty,s_0)=(-1,-1)$, com $P\equiv 1$ e candidata \'unica $\omega(z)=-\frac{\alpha}{2}+\frac{1}{2z}-\frac{\alpha}{2z^2}$. Por substitui\c{c}\~ao alg\'ebrica direta:
+\[
+r(z) - \bigl(\omega'(z)+\omega(z)^2\bigr) = \frac{\kappa_0^2}{4z^2} \neq 0 \qquad (\forall \kappa_0>0,\; z\neq 0).
+\]
+Logo o Caso 1 \'e imposs\'ivel. (Para $\kappa_0=0$, o res\'iduo anula-se identicamente e o sistema torna-se diagonal e integr\'avel.)
+\item \textbf{Caso 2 (subgrupo diedral $D_\infty$):} exige solu\c{c}\~ao n\~ao-nula $y(z)$ da segunda pot\^encia sim\'etrica $L_3(y)=y'''-4ry'-2r'y=0$ tal que $y(z)^2\in\mathbb{C}(z)$ (semi-invariante de car\'ater $\{\pm 1\}$ sob $D_\infty$; em particular $\eta=y'/y\in\mathbb{C}(z)$). Como $y^2\in\mathbb{C}(z)$ e $r(z)$ \'e holomorfa em $\mathbb{C}^*$, todo $a\in\mathbb{C}^*$ \'e ponto ordin\'ario de $L_3$, logo $y$ \'e holomorfa e un\'ivoca em torno de cada $a\in\mathbb{C}^*$; assim $y^2$ n\~ao possui polos nem zeros de multiplicidade \'impar em $\mathbb{C}^*$, for\c{c}ando $y(z)=z^m P(z)$ com $P\in\mathbb{C}[z]$, $P(0)\neq 0$ e $2m\in\mathbb{Z}$. O balan\c{c}o dominante de $L_3(z^m P)$ em $z=0$ imp\~oe $-\alpha^2(m-2)=0\Rightarrow m=2$ (sob $\alpha\neq 0$), enquanto em $z=\infty$ imp\~oe $-\alpha^2(m+\deg P)=0\Rightarrow m+\deg P=0$, donde $\deg P=-2<0$, contradi\c{c}\~ao. Mais fortemente e sem corte de ramo, nenhuma fun\c{c}\~ao racional $\eta\in\mathbb{C}(z)$ satisfaz $\eta''+3\eta\eta'+\eta^3-4r\eta-2r'=0$: o termo dominante $\eta^3$ impede polos de ordem $\ge 2$ em cada $a\in\mathbb{C}^*$, ordem $\ge 3$ em $z=0$ e ordem $\ge 1$ em $z=\infty$; assim em cada $a\in\mathbb{C}^*$ os polos s\~ao simples com res\'iduo $c_a\in\{1,2\}$ (de $c(c-1)(c-2)=0$); em $z=0$ a parte principal \'e $\frac{s_0\alpha}{z^2}+\frac{2+s_0}{z}$ ($s_0\in\{-1,0,1\}$); em $z=\infty$, $\eta(z)=s_\infty\alpha-\frac{s_\infty}{z}+O(z^{-2})$ ($s_\infty\in\{-1,0,1\}$). O teorema dos res\'iduos imp\~oe $\sum_{a\in\mathbb{C}^*}c_a=-2-s_0-s_\infty\ge 0$, for\c{c}ando $s_0=s_\infty=-1$, aus\^encia de polos em $\mathbb{C}^*$ e a candidata \'unica $\eta(z)=-\alpha+\frac{1}{z}-\frac{\alpha}{z^2}$, cujo res\'iduo na EDO \'e $\frac{\alpha\kappa_0^2(z^2+1)}{z^4}\not\equiv 0$.
+\item \textbf{Caso 3 (grupos finitos poli\'edricos bin\'arios $\tilde{A}_4,\tilde{S}_4,\tilde{A}_5\subset\mathrm{SL}_2(\mathbb{C})$, projetando-se em $A_4,S_4,A_5\subset\mathrm{PSL}_2(\mathbb{C})$):} requer apenas singularidades regulares (ordem $\le 2$ nos polos finitos e $\ge 2$ no infinito). Aqui $z=0$ tem ordem $4>2$ e $\infty$ tem ordem $0<2$, imposs\'ivel.
+\end{itemize}
+Resta unicamente o Caso 4: $\mathrm{Gal}(w''=rw)=\mathrm{SL}_2(\mathbb{C})$ (perfeito e n\~ao-sol\'uvel). Como $\mathrm{PSL}_2(\mathbb{C})$ \'e simples e n\~ao-sol\'uvel, o referencial projetado $F_{\mathrm{FS}}(s)\in\mathrm{SO}(3)\subset\mathrm{SO}_3(\mathbb{C})\cong\mathrm{PSL}_2(\mathbb{C})$ n\~ao admite solu\c{c}\~ao Liouvilliana sobre $\mathbb{C}(e^{is})$; como $F_B(s)=F_{\mathrm{FS}}(s)R_1(-2\alpha\sin s)$ difere por uma rota\c{c}\~ao Liouvilliana (exponencial de $z-z^{-1}$), a n\~ao-Liouvillianidade transfere-se igualmente ao referencial de Bishop $F_B$.
+\end{proof}
+
+\section{Teorema 2: Viola\c{c}\~ao Universal do Crit\'erio Cl\'assico de Magnus via Fenchel}
+
+\begin{remark}[Atribui\c{c}\~ao bibliogr\'afica]
+O Teorema~2 combina diretamente dois resultados cl\'assicos da literatura: o Teorema de Fenchel~\cite{fenchel1929} (ver tamb\'em~\cite{borsuk1947,horn1971,sullivan2008}) e os crit\'erios suficientes de converg\^encia da expans\~ao de Magnus~\cite{magnus1954,iserles2000,casas2007,moan2008,blanes2009,lakos2017,lakos2019ii,lakos2019iii,lakos2023,lakos2024}.
+\end{remark}
+
+\begin{theorem}[Viola\c{c}\~ao Universal do Crit\'erio Cl\'assico Suficiente de Magnus]\label{thm:t2}
+Para toda curva fechada regular $\gamma\in C^2(\mathbb{R};\mathbb{R}^3)$ de per\'iodo e comprimento $L$ equipada com referencial de Bishop global em $\mathbb{R}$~\cite{bishop1975} (o que implica automaticamente $k_1,k_2\in C^0(\mathbb{R})$), a matriz geradora $\Omega_B(s)$ possui norma espectral $\|\Omega_B(s)\|_2 = \kappa(s)$ e satisfaz
+\[
+\int_0^L \|\Omega_B(s)\|_2\,ds = \int_0^L \kappa(s)\,ds \ge 2\pi > \pi.
+\]
+Portanto, o crit\'erio cl\'assico \emph{suficiente} (e n\~ao necess\'ario) de converg\^encia absoluta da s\'erie de Magnus~\cite{magnus1954,iserles2000} ($\int_0^L \|\Omega(s)\|_2\,ds < \pi$~\cite{casas2007,moan2008,blanes2009,lakos2023}) --- bem como os raios suficientes em normas de \'algebra de Banach ($r_c=2$~\cite{lakos2017,lakos2024}) e de Banach--Lie ($2{,}427<C_\infty^{\mathrm{Lie}}\le 4<2\pi$~\cite{lakos2019iii}, aplic\'avel diretamente a $\|\Omega_B\|_2$ em $\mathfrak{so}(3)$ pois $\|[X,Y]\|_2\le\|X\|_2\|Y\|_2$) --- nunca \'e satisfeito por nenhuma curva fechada em $\mathbb{R}^3$. No levantamento espinorial em $\mathfrak{su}(2)$, onde $\|M_B(s)\|_2 = \kappa(s)/2$, tem-se igualmente $\int_0^L \|M_B(s)\|_2\,ds \ge \pi$ (violando a desigualdade estrita $<\pi$, e violando estritamente $>\pi$ para toda curva n\~ao-planar ou sob a norma de Frobenius $\|M_B\|_F=\kappa/\sqrt{2}$).
+\end{theorem}
+
+\begin{proof}
+Um c\'alculo direto de determinante fornece $\det\bigl(\lambda I_3 - \Omega_B^T\Omega_B\bigr) = \lambda(\lambda-\kappa^2)^2$ (equivalentemente, para todo $v=(v_1,v_2,v_3)^T\in\mathbb{R}^3$, vale a identidade alg\'ebrica $(k_1^2+k_2^2)\|v\|_2^2 - \|\Omega_B v\|_2^2 = (k_1 v_3 - k_2 v_2)^2 \ge 0$, atingida em $v=e_1$), logo o maior valor singular de $\Omega_B(s)$ \'e $\|\Omega_B(s)\|_2=\kappa(s)$. Pelo Teorema de Fenchel~\cite{fenchel1929} (ver tamb\'em Borsuk~\cite{borsuk1947}, Horn~\cite{horn1971} e Sullivan~\cite{sullivan2008}), toda curva fechada regular $\gamma\in C^2(\mathbb{R};\mathbb{R}^3)$ satisfaz $\int_0^L \kappa(s)\,ds \ge 2\pi > \pi$. A hip\'otese conjunta $\gamma\in C^2(\mathbb{R};\mathbb{R}^3)$ com equa\c{c}\~ao de Bishop global em $\mathbb{R}$ implica $k_1,k_2\in C^0(\mathbb{R})$, mantendo o enunciado alinhado \`a regularidade verificada em \texttt{Statement\_T2.lean} (Ap\^endice~\ref{app:lean}) e excluindo $L^1\setminus C^0$.
+\end{proof}
+
+\begin{remark}[Condi\c{c}\~ao suficiente vs.\ necess\'aria e geometria do raio $\pi$]
+A desigualdade $\int_0^L \|\Omega(s)\|_2\,ds < \pi$~\cite{casas2007,moan2008,blanes2009} \'e uma condi\c{c}\~ao \emph{suficiente}, e n\~ao barreira necess\'aria, para a converg\^encia da s\'erie de Magnus ou para a representa\c{c}\~ao exponencial. Geometricamente, em $\mathrm{SO}(3)$ a condi\c{c}\~ao $\int_0^L \|\Omega(s)\|_2\,ds < \pi$ garante que $F(L)$ evita estritamente o \emph{cut locus} de $\exp:\mathfrak{so}(3)\to\mathrm{SO}(3)$ (n\~ao possui autovalor $-1$, logo $\operatorname{tr}F(L)>-1$), assegurando a exist\^encia de um logaritmo can\^onico $\Omega_{\mathrm{mag}}\in\mathfrak{so}(3)$ de norma $<\pi$ via f\'ormula de Rodrigues. Por outro lado, em curvas planares ($\tau\equiv 0$), e em particular no c\'irculo unit\'ario ($\kappa\equiv 1$, $\tau\equiv 0$, $L=2\pi$), a fam\'ilia de matrizes comuta ponto a ponto ($[\Omega_B(s_1),\Omega_B(s_2)]\equiv 0$); todos os termos de ordem $\ge 2$ da expans\~ao de Magnus anulam-se identicamente e a s\'erie converge \emph{exatamente} em ordem $1$ ($\exp(\Omega_1(2\pi))=I_3$), apesar de $\int_0^{2\pi}\|\Omega_B(s)\|_2\,ds=2\pi>\pi$. Ademais, pelo crit\'erio espectral de Casas~\cite[Teorema~4.2]{casas2007}, a s\'erie de Magnus pode convergir al\'em de $\pi$ em sistemas n\~ao-abelianos desde que os autovalores evitem coalesc\^encias m\'odulo $2\pi i$; na fronteira cr\'itica $\pi$, Lakos~\cite{lakos2019ii,lakos2023} estabelece converg\^encia em $\le\pi$ para a s\'erie BCH de matrizes de dimens\~ao finita (com converg\^encia al\'em de $\pi$ apenas caso a caso), enquanto Moan--Niesen~\cite{moan2008} exibem medidas cont\'inuas reais cuja expans\~ao de Magnus j\'a diverge na fronteira $\pi$. O Teorema~\ref{thm:t2} registra, portanto, que nenhuma curva fechada em $\mathbb{R}^3$ disp\~oe dos certificados \emph{a priori} universais baseados em norma integral.
+\end{remark}
+
+\section{Teorema 3: Caracteriza\c{c}\~ao Global por S\'erie de Peano--Baker em \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)}}
+
+\begin{remark}[Atribui\c{c}\~ao bibliogr\'afica]
+O Teorema~3 re\'une em forma espinorial em $\mathrm{SU}(2)$ resultados cl\'assicos da literatura: a s\'erie de Peano--Baker~\cite{baake2011}, as integrais iteradas de Chen~\cite{chen1977}, os crit\'erios integrais de fechamento em $\mathrm{SO}(3)$ e $\mathfrak{se}(3)$ de Schmeidler~\cite{schmeidler1956}, Hwang~\cite{hwang1981} e Giusteri--Fried~\cite{giusteri2018}, e a equival\^encia com a transformada de Fourier n\~ao-linear (NLFT) cont\'inua em $\mathrm{SU}(2)$ avaliada em $\xi=0$~\cite{tsai2005,tao2012} (para a variante discreta contempor\^anea em $\mathrm{SU}(2)$, ver~\cite{alexis2024,ni2025}). Por equivaler diretamente \`a integra\c{c}\~ao da EDO do referencial, fornece uma formula\c{c}\~ao construtiva globalmente convergente, e n\~ao uma elimina\c{c}\~ao da integra\c{c}\~ao diferencial no sentido do Problema~\ref{prob:geral}.
+\end{remark}
+
+\begin{theorem}[Caracteriza\c{c}\~ao Necess\'aria e Suficiente Expl\'icita Global]\label{thm:t3}
+Seja $\psi(s)=k_1(s)+ik_2(s)\in L^1([0,L])$ e denote $K_L := \frac{1}{2}\int_0^L \kappa(s)\,ds = \frac{1}{2}\int_0^L |\psi(s)|\,ds$. Defina $I_0(s)\equiv 1$ e as integrais iteradas expl\'icitas:
+\begin{align*}
+I_{2m}(s) &= \left(-\frac{1}{4}\right)^m \int_{0 < s_1 < \dots < s_{2m} < s}
+  \overline{\psi(s_1)}\,\psi(s_2)\cdots \overline{\psi(s_{2m-1})}\,\psi(s_{2m})\,ds_1\cdots ds_{2m}, \\
+J_{2m+1}(s) &= \frac{1}{2}\left(-\frac{1}{4}\right)^m \int_{0 < s_1 < \dots < s_{2m+1} < s}
+  \psi(s_1)\,\overline{\psi(s_2)}\cdots \overline{\psi(s_{2m})}\,\psi(s_{2m+1})\,ds_1\cdots ds_{2m+1},
+\end{align*}
+com $a(s) = \sum_{m=0}^{\infty} I_{2m}(s)$ e $b(s) = \sum_{m=0}^{\infty} J_{2m+1}(s)$. Ent\~ao:
+\begin{enumerate}
+\item \textbf{Converg\^encia em $L^1([0,L])$ e cota de truncamento:} ambas as s\'eries convergem absoluta e uniformemente em $[0,L]$ para toda $\psi\in L^1([0,L])$. Para toda ordem de truncamento $N \ge 2K_L$ (com a conven\c{c}\~ao padr\~ao de soma vazia nula para $N=0$ e $0^0=1$) e todo $s\in[0,L]$, o erro total de cauda
+\[
+R_N(s) := \left|a(s)-\sum_{m=0}^{\lfloor N/2\rfloor} I_{2m}(s)\right|
+        + \left|b(s)-\sum_{m=0}^{\lfloor (N+1)/2\rfloor-1} J_{2m+1}(s)\right|
+\]
+satisfaz
+\[
+R_N(s) \le \sum_{n=N+1}^{\infty} \frac{K_L^n}{n!} \le \frac{2K_L}{N+1}\cdot\frac{K_L^N}{N!} \le \frac{K_L^N}{N!}.
+\]
+\item \textbf{Crit\'erio de fechamento:} para a curva integral $\gamma$ associada em $[0,L]$, o fechamento nos extremos em $C^1$ ($\gamma(L)=\gamma(0)$ e $T(L)=T(0)$, no sentido de Carath\'eodory; e $C^{1,1}$ se $\psi\in L^\infty$, ou sob cota pontual $|\psi(s)|\le M$ em $[0,L]$) equivale a (i) e (iii), enquanto, fixado um \^angulo de holonomia normal prescrito $\theta_B\in\mathbb{R}$, o fechamento nos extremos em $C^1$ com fechamento compat\'ivel do referencial de Bishop $F_B(L)=F_B(0)R_1(\theta_B)$ equivale a (i)--(iii):
+\begin{align*}
+&\text{(i) } b(L)=0; \qquad \text{(ii) } a(L)^2 = e^{-i\theta_B}; \\
+&\text{(iii) } \int_0^L \bigl(|a(s)|^2-|b(s)|^2\bigr)\,ds = 0 \quad\text{e}\quad \int_0^L \overline{a(s)}b(s)\,ds = 0.
+\end{align*}
+Se, adicionalmente, $\psi\in C^\infty(\mathbb{R})$ com $\psi(s+L)=e^{-i\theta_B}\psi(s)$, ent\~ao (i)--(iii) caracterizam o fechamento suave $C^\infty$ e a quase-periodicidade global no referencial de Bishop (e, sob $\kappa>0$ via gauge $F_B(s)=F_{\mathrm{FS}}(s)R_1(-\int_0^s\tau\,d\xi)$ com $\theta_B=-\int_0^L\tau\,ds$, equivalem ao fechamento $C^\infty$ e \`a $L$-periodicidade global no referencial de Frenet--Serret).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Iterando a equa\c{c}\~ao integral de Volterra associada a $a'(s)=-\frac{1}{2}\psi(s)\overline{b(s)}$, $b'(s)=\frac{1}{2}\psi(s)\overline{a(s)}$ com $(a(0),b(0))=(1,0)$, obtemos $J_1(s)=\frac{1}{2}\int_0^s \psi(s_1)\,ds_1$,
+\[
+I_2(s) = -\frac{1}{4}\int_{0<s_1<s_2<s}\overline{\psi(s_1)}\,\psi(s_2)\,ds_1\,ds_2,
+\]
+e, por indu\c{c}\~ao, as f\'ormulas exatas de $I_{2m}$ e $J_{2m+1}$ (proje\c{c}\~ao da assinatura de Chen~\cite{chen1977} em $\mathrm{SU}(2)$). Como o simplex $\{0<s_1<\dots<s_n<L\}$ tem medida $\frac{1}{n!}K_L^n$ sob a medida n\~ao-negativa $\frac{1}{2}\kappa(s)\,ds$, cada termo de ordem $n$ \'e majorado por $K_L^n/n!$, garantindo converg\^encia absoluta e uniforme em $[0,L]$ para toda $\psi\in L^1([0,L])$. Separando as parcelas pares ($2m>N$) e \'impares ($2m+1>N$) em $R_N(s)$, obt\'em-se $R_N(s)\le\sum_{n=N+1}^\infty K_L^n/n!$. Para $N\ge 2K_L$, vale $K_L/(N+2)<\frac{1}{2}$, logo a s\'erie geom\'etrica majora a cauda por
+\[
+\sum_{n=N+1}^{\infty}\frac{K_L^n}{n!}
+\le \frac{K_L^{N+1}}{(N+1)!}\sum_{j=0}^{\infty}\left(\frac{K_L}{N+2}\right)^j
+\le \frac{2K_L^{N+1}}{(N+1)!}
+= \frac{2K_L}{N+1}\cdot\frac{K_L^N}{N!}
+\le \frac{K_L^N}{N!}.
+\]
+A condi\c{c}\~ao (i) $b(L)=0$ equivale ao fechamento de tangente $T(L)=T(0)$, pois $U(L)=\operatorname{diag}(a(L),\overline{a(L)})$ com $|a(L)|=1$ projeta-se na rota\c{c}\~ao em torno de $e_1$ por $-2\arg a(L)$. A compatibilidade com a holonomia normal $\theta_B$ equivale a (ii) $a(L)^2=e^{-i\theta_B}$, garantindo $F_B(L)=F_B(0)R_1(\theta_B)$ (e $F_{\mathrm{FS}}(L)=F_{\mathrm{FS}}(0)$ sob o gauge $F_B(s)=F_{\mathrm{FS}}(s)R_1(-\int_0^s\tau\,d\xi)$ quando $\kappa>0$). Por fim, como $T(s)=(|a|^2-|b|^2,\,2\operatorname{Re}(\overline{a}b),\,2\operatorname{Im}(\overline{a}b))$, a condi\c{c}\~ao (iii) equivale ao fechamento de posi\c{c}\~ao $\Delta\gamma=\int_0^L T(s)\,ds=0$. A regularidade $C^\infty$ da curva fechada decorre da suavidade $C^\infty$ de $\psi$; para $\psi\in L^1\setminus C^0$, (i) e (iii) certificam fechamento $C^1$ nos extremos (e $C^{1,1}$ se $\psi\in L^\infty$), enquanto a adi\c{c}\~ao de (ii) certifica ainda $F_B(L)=F_B(0)R_1(\theta_B)$, sem garantir regularidade $C^2$/$C^\infty$.
+\end{proof}
+
+Uma ilustra\c{c}\~ao num\'erica heur\'istica do Teorema~\ref{thm:t3} sobre a su\'ite can\^onica de curvas expl\'icitas (C1--C4) e controles negativos (N1--N4) \'e apresentada no Ap\^endice~\ref{app:numerico}.
+
+\section{Teorema 4: Densidade de Zariski e N\~ao-Algebricidade Global do L\'ocus de Fechamento do Referencial}
+
+Consideremos a fam\'ilia de curvatura constante $\kappa(s)\equiv\kappa_0$ com tor\c{c}\~ao trigonom\'etrica $\tau(s)=2\alpha\cos s$ (para constru\c{c}\~oes geom\'etricas e num\'ericas de curvas espaciais fechadas de curvatura constante via EDOs de Frenet--Serret e simetrias discretas, ver~\cite{karcher2020,karcher2021}), na qual $\theta_B=-\int_0^{2\pi}\tau(s)\,ds=0$. Adotando a conven\c{c}\~ao \`a direita da Se\c{c}\~ao~2, $\tilde{U}(s)=U(s)\operatorname{diag}(e^{-i\theta(s)/2},e^{i\theta(s)/2})$ (com $\theta(s)=\int_0^s\tau(\xi)\,d\xi=2\alpha\sin s$) satisfaz $\tilde{U}'(s)=\tilde{U}(s)A_F(s)^T$ com $\tilde{U}(0)=I_2$ e $\|A_F(s)^T\|_2=\|A_F(s)\|_2$ (equivalente por transposi\c{c}\~ao \`a forma \`a esquerda $\tilde{U}_{\mathrm{esq}}' = A_F(s)\tilde{U}_{\mathrm{esq}}$ com $\tilde{U}_{\mathrm{esq}}=\tilde{U}^T$). Como $\theta(2\pi)=\theta(0)=0$, a matriz de monodromia no gauge de Frenet--Serret coincide diretamente com a de Bishop ($\tilde{U}(2\pi)=U(2\pi)$), preservando $\operatorname{tr}\tilde{U}(2\pi)=\operatorname{tr}U(2\pi)$ e $\tilde{U}(2\pi)=\pm I_2 \iff U(2\pi)=\pm I_2$. No regime real $(\kappa_0,\alpha)\in\mathbb{R}^2$, o fechamento do referencial completo $F(2\pi)=F(0)$ (N\'ivel~2, sem impor o fechamento de posi\c{c}\~ao $\gamma(2\pi)=\gamma(0)$ de N\'ivel~3) equivale a $U(2\pi;\kappa_0,\alpha)=\pm I_2$, isto \'e, ao anulamento de $\Delta(\kappa_0,\alpha)^2-4=0$, onde $\Delta(\kappa_0,\alpha):=\operatorname{tr}\tilde{U}(2\pi;\kappa_0,\alpha)$ \'e o discriminante de Floquet~\cite{magnus1966}.
+
+\begin{remark}[Atribui\c{c}\~ao bibliogr\'afica]
+A redu\c{c}\~ao por meio per\'iodo $\Delta = 2 - 4h^2$ reproduz, sob o isomorfismo $f=2\alpha$, $\nu=\kappa_0$ (a menos de um deslocamento de fase de $\pi/2$ e de uma conjuga\c{c}\~ao unit\'aria diagonal constante, preservadores do tra\c{c}o da monodromia), a redu\c{c}\~ao obtida para o sistema de dois n\'iveis acionado monocromaticamente por Schmidt--Schnack--Holthaus~\cite[Se\c{c}\~ao~II, eqs.~(14)--(23)]{schmidt2019} (ver tamb\'em~\cite{xie2010}). O Teorema~\ref{thm:t4} combina essa identidade \`a cota inteira em $\mathbb{C}^2$ e ao eixo $\alpha=0$ para deduzir a densidade de Zariski em $\mathbb{R}^2$ e a n\~ao-algebricidade global do l\'ocus de N\'ivel~2 $\mathcal{L}_{\mathrm{ref}}$.
+\end{remark}
+
+\begin{theorem}[Inteireza Exponencial, Densidade de Zariski e N\~ao-Algebricidade Global de $\mathcal{L}_{\mathrm{ref}}$]\label{thm:t4}
+A fun\c{c}\~ao discriminante $\Delta(\kappa_0,\alpha):=\operatorname{tr}\tilde{U}(2\pi;\kappa_0,\alpha)$ estende-se a uma fun\c{c}\~ao inteira em $\mathbb{C}^2$ de tipo exponencial (ordem $\le 1$) satisfazendo a cota expl\'icita
+\[
+|\Delta(\kappa_0,\alpha)| \le 2\exp\bigl(\pi|\kappa_0| + 4|\alpha|\bigr) \qquad \forall (\kappa_0,\alpha)\in\mathbb{C}^2,
+\]
+com restri\c{c}\~ao $\Delta(\kappa_0,0)=2\cos(\pi\kappa_0)\not\equiv\pm 2$. Ademais, o l\'ocus global de fechamento do \emph{referencial} (N\'ivel~2, n\~ao da posi\c{c}\~ao $\gamma(2\pi)=\gamma(0)$) $\mathcal{L}_{\mathrm{ref}}:=\{(\kappa_0,\alpha)\in\mathbb{R}_{>0}\times\mathbb{R} : \Delta(\kappa_0,\alpha)^2=4\}$ \'e \emph{Zariski-denso} em $\mathbb{R}^2$ (o \'unico polin\^omio $P\in\mathbb{R}[\kappa_0,\alpha]$ que se anula em $\mathcal{L}_{\mathrm{ref}}$ \'e $P\equiv 0$) e n\~ao \'e um conjunto alg\'ebrico real: nenhum sistema finito de equa\c{c}\~oes polinomiais em $(\kappa_0,\alpha)$ (e, como corol\'ario imediato para esta fam\'ilia, nenhum sistema polinomial finito em momentos ou coeficientes de Fourier de $(\kappa,\tau)$, nos quais $\kappa_0$ e $\alpha$ entram linearmente) caracteriza globalmente $\mathcal{L}_{\mathrm{ref}}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Passo 1 (Analiticidade inteira e constantes exatas $\pi$ e $4$ via gauge de Frenet--Serret).} Para $(\kappa_0,\alpha)\in\mathbb{C}^2$, a matriz fundamental $\tilde{U}(s;\kappa_0,\alpha)\in\mathrm{SL}_2(\mathbb{C})$ satisfaz $\tilde{U}'(s)=\tilde{U}(s)A_F(s)^T$, $\tilde{U}(0)=I_2$ (com $\|A_F(s)^T\|_2=\|A_F(s)\|_2$), onde
+\[
+A_F(s) = \begin{pmatrix} -i\alpha\cos s & \frac{\kappa_0}{2} \\ -\frac{\kappa_0}{2} & i\alpha\cos s \end{pmatrix}
+= \frac{\kappa_0}{2}\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}
++ (-i\alpha\cos s)\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}.
+\]
+Como as duas matrizes constantes acima possuem norma espectral (norma de operador $2$) exatamente igual a $1$, a desigualdade triangular fornece, para todo $s\in[0,2\pi]$:
+\[
+\|A_F(s)\|_2 \le \frac{|\kappa_0|}{2} + |\alpha|\,|\cos s|.
+\]
+Integrando em $[0,2\pi]$ e usando $\int_0^{2\pi}|\cos s|\,ds = 4\int_0^{\pi/2}\cos s\,ds = 4$, obtemos:
+\[
+\int_0^{2\pi}\|A_F(s)\|_2\,ds \le \frac{|\kappa_0|}{2}\cdot 2\pi + |\alpha|\int_0^{2\pi}|\cos s|\,ds = \pi|\kappa_0| + 4|\alpha|.
+\]
+Como $\theta(2\pi)=\theta(0)=0$, o fator de gauge reduz-se \`a identidade nos extremos, donde $\tilde{U}(2\pi)=U(2\pi)$ e $\operatorname{tr}\tilde{U}(2\pi)=\operatorname{tr}U(2\pi)$. Escrevendo a s\'erie de Peano--Baker $\tilde{U}(2\pi;\kappa_0,\alpha)=\sum_{n=0}^\infty P_n(\kappa_0,\alpha)$, cada termo $P_n$ \'e um polin\^omio homog\^eneo de grau $n$ em $(\kappa_0,\alpha)$ com $\|P_n(\kappa_0,\alpha)\|_2 \le (\pi|\kappa_0|+4|\alpha|)^n/n!$. Em qualquer compacto $K\subset\mathbb{C}^2$, definindo $R_1:=\sup_K|\kappa_0|$ e $R_2:=\sup_K|\alpha|$, vale a majora\c{c}\~ao uniforme
+\[
+\sup_{(\kappa_0,\alpha)\in K} \|P_n(\kappa_0,\alpha)\|_2 \le \frac{(\pi R_1 + 4R_2)^n}{n!}.
+\]
+Pelo teste $M$ de Weierstrass, a s\'erie converge normalmente (absoluta e uniformemente em compactos de $\mathbb{C}^2$), provando que $\tilde{U}(2\pi;\cdot,\cdot)$ e $\Delta=\operatorname{tr}\tilde{U}(2\pi)$ s\~ao fun\c{c}\~oes inteiras em $\mathbb{C}^2$ (equivalente, via holomorfia separada, ao Lema de Osgood~\cite{osgood1899} / Teorema de Hartogs~\cite{hartogs1906}) e que $\|\tilde{U}(2\pi;\kappa_0,\alpha)\|_2 \le \exp(\pi|\kappa_0|+4|\alpha|)$. Como $|\operatorname{tr}M|\le 2\|M\|_2$ para toda $M\in\mathbb{C}^{2\times 2}$, segue
+\[
+|\Delta(\kappa_0,\alpha)| \le 2\|\tilde{U}(2\pi;\kappa_0,\alpha)\|_2 \le 2\exp\bigl(\pi|\kappa_0|+4|\alpha|\bigr).
+\]
+
+\emph{Passo 2 (Eixo $\alpha=0$, identidade de meio per\'iodo, densidade de Zariski e n\~ao-algebricidade global).} Independentemente da cota complexa do Passo~1, em $\alpha=0$ a matriz $A_F(s)^T=\frac{\kappa_0}{2}\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$ \'e constante, logo
+\[
+\tilde{U}(2\pi;\kappa_0,0) = \begin{pmatrix}\cos(\pi\kappa_0) & -\sin(\pi\kappa_0) \\ \sin(\pi\kappa_0) & \cos(\pi\kappa_0)\end{pmatrix}, \qquad \Delta(\kappa_0,0) = 2\cos(\pi\kappa_0).
+\]
+Em particular $\Delta(\frac{1}{2},0)=0\neq\pm 2$, donde $\Delta(\kappa_0,0)\not\equiv\pm 2$ e $(\frac{1}{2},0)\notin\mathcal{L}_{\mathrm{ref}}$. Para $(\kappa_0,\alpha)\in\mathbb{R}_{>0}\times\mathbb{R}$, a curvatura complexa $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$ satisfaz duas simetrias exatas:
+(a)~$\psi(\pi-s)=\psi(s)$, de modo que o par $a_1(s):=\overline{b(\pi)}b(\pi-s)+\overline{a(\pi)}a(\pi-s)$, $b_1(s):=-a(\pi)b(\pi-s)+b(\pi)a(\pi-s)$ resolve a mesma EDO espinorial com $(a_1(0),b_1(0))=(1,0)$; por unicidade em $s=\pi$, tem-se $a(\pi)=\overline{a(\pi)}$, isto \'e, $\operatorname{Im}a(\pi)=0$;
+(b)~$\overline{\psi(2\pi-s)}=\psi(s)$, donde o par constru\'ido de $(\overline{a(2\pi-s)},-\overline{b(2\pi-s)})$ com condi\c{c}\~ao em $s=\pi$ fornece por unicidade $a(2\pi)=a(\pi)^2-\overline{b(\pi)}^2$.
+Usando $a(\pi)\in\mathbb{R}$ e a unitariedade $a(\pi)^2+(\operatorname{Re}b(\pi))^2+(\operatorname{Im}b(\pi))^2=1$, obtemos a identidade de meio per\'iodo para a fun\c{c}\~ao cont\'inua $h(\kappa_0,\alpha):=\operatorname{Re}b(\pi;\kappa_0,\alpha)$~\cite[Se\c{c}\~ao~II, eqs.~(14)--(23)]{schmidt2019}:
+\[
+\Delta(\kappa_0,\alpha) = 2\operatorname{Re}a(2\pi) = 2\Bigl(a(\pi)^2 - (\operatorname{Re}b(\pi))^2 + (\operatorname{Im}b(\pi))^2\Bigr) = 2\Bigl(1 - 2(\operatorname{Re}b(\pi))^2\Bigr) = 2 - 4\,h(\kappa_0,\alpha)^2,
+\]
+de modo que todo zero de $h$ produz $\Delta=2$ e pertence a $\mathcal{L}_{\mathrm{ref}}$ (enquanto o ramo $\Delta=-2$ equivale exatamente a $a(\pi)=0$, $\operatorname{Im}b(\pi)=0$ e $|\operatorname{Re}b(\pi)|=1$). Em $\alpha=0$, vale $h(\kappa_0,0)=\sin(\pi\kappa_0/2)$, donde $h(4k+1,0)=1>0$ e $h(4k+3,0)=-1<0$ para todo $k\in\mathbb{N}$. Seja $P\in\mathbb{R}[\kappa_0,\alpha]$ um polin\^omio que se anula em $\mathcal{L}_{\mathrm{ref}}$, escrito como $P(\kappa_0,\alpha)=\sum_{j=0}^d c_j(\alpha)\kappa_0^j$ com $d=\deg_{\kappa_0} P$. Por continuidade de $h$, existe $\delta>0$ tal que, para todo $|\alpha|<\delta$ e todo $k\in\{0,\dots,d\}$, $h(4k+1,\alpha)>0$ e $h(4k+3,\alpha)<0$. Pelo Teorema do Valor Intermedi\'ario nos $d+1$ intervalos disjuntos $[4k+1,4k+3]$, o polin\^omio univariado $P(\cdot,\alpha)$ (de grau $\le d$) possui ao menos $d+1$ ra\'izes reais distintas, logo $P(\cdot,\alpha)\equiv 0$ para todo $|\alpha|<\delta$. Assim cada coeficiente $c_j(\alpha)\in\mathbb{R}[\alpha]$ anula-se em $(-\delta,\delta)$, implicando $c_j\equiv 0$ e portanto $P\equiv 0$ (densidade de Zariski em $\mathbb{R}^2$). Como $(\frac{1}{2},0)\notin\mathcal{L}_{\mathrm{ref}}$, nenhum sistema polinomial finito $P_1=\dots=P_r=0$ pode definir $\mathcal{L}_{\mathrm{ref}}$.
+\end{proof}
+
+\begin{remark}[Corol\'ario anal\'itico e delimita\c{c}\~ao]
+Como corol\'ario imediato, a fun\c{c}\~ao inteira $\Delta(\kappa_0,\alpha)$ \'e transcendente sobre $\mathbb{C}(\kappa_0,\alpha)$ (pois $\Delta(\kappa_0,0)=2\cos(\pi\kappa_0)$ \'e transcendente sobre $\mathbb{C}(\kappa_0)$). Do ponto de vista f\'isico, o sistema $(\tilde{\phi}_1,\tilde{\phi}_2)'=(\tilde{\phi}_1,\tilde{\phi}_2)A_F(s)^T$ \'e isomorfo ao sistema sim\'etrico de dois n\'iveis (TLS) acionado monocromaticamente~\cite{xie2010,schmidt2019}. O Teorema~\ref{thm:t4} n\~ao estabelece densidade de Zariski do l\'ocus de fechamento de posi\c{c}\~ao $\gamma(2\pi)=\gamma(0)$ (N\'ivel~3) em $\mathbb{R}^2$ (embora a n\~ao-algebricidade global de N\'ivel~3 siga imediatamente dos infinitos c\'irculos planares $(n,0)$, $n\in\mathbb{N}_{>0}$, no eixo $\alpha=0$), nem exclui aproxima\c{c}\~oes alg\'ebricas locais de um ramo isolado de $\mathcal{L}_{\mathrm{ref}}$.
+\end{remark}
+
+\section{Teorema 5: N\~ao-Liouvillianidade Param\'etrica via Fun\c{c}\~ao de Bessel \texorpdfstring{$J_0$}{J0}}
+
+\begin{remark}[Atribui\c{c}\~ao bibliogr\'afica]
+O Teorema~5 combina dois ingredientes cl\'assicos da literatura: a renormaliza\c{c}\~ao perturbativa por $J_0(2\alpha)$ no sistema de dois n\'iveis acionado monocromaticamente (Shirley~\cite{shirley1965}, Grossmann et al.~\cite{grossmann1991}, Grifoni--H\"anggi~\cite{grifoni1998}, Barata--Wreszinski~\cite{barata2000}, Xie--Hai~\cite{xie2010}, Schmidt--Schnack--Holthaus~\cite[Se\c{c}\~ao~IV.1]{schmidt2019}) e a n\~ao-Liouvillianidade de $J_0$ (Liouville~\cite{liouville1841}, Watson~\cite{watson1944}, Kolchin~\cite{kolchin1968}, Kovacic~\cite{kovacic1986}), aplicados aqui \`a classe $\mathcal{C}_{\mathrm{reg}}$ de torres de germes regulares e n\~ao-ramificados em $\kappa_0=0$.
+\end{remark}
+
+\begin{definition}[Classe $\mathcal{C}_{\mathrm{reg}}$ de torres de germes regulares em $\kappa_0=0$]\label{def:creg}
+Fixado um dom\'inio conexo aberto n\~ao-vazio $U\subset\mathbb{C}$ na vari\'avel $\alpha$, seja $\mathcal{O}_0(V)$ o anel diferencial de germes holomorfos $f(\kappa_0,\alpha)$ em uma vizinhan\c{c}a de $\{0\}\times V$ (para um subdom\'inio conexo aberto n\~ao-vazio $V\subseteq U$) munido das deriva\c{c}\~oes comutativas $\partial_{\kappa_0}$ e $\partial_\alpha$, e seja $R_0\subset\mathcal{O}_0(U)$ o subanel das fun\c{c}\~oes racionais em $(\kappa_0,\alpha)$ regulares em $\{0\}\times U$. Diz-se que um germe $f\in\mathcal{O}_0(U)$ pertence \`a classe $\mathcal{C}_{\mathrm{reg}}$ se existe uma cadeia de subdom\'inios conexos abertos n\~ao-vazios $U=U_0\supseteq U_1\supseteq\dots\supseteq U_m$ (obtidos, em cada etapa, removendo no m\'aximo conjuntos discretos de zeros isolados em $\alpha$) e uma torre finita de suban\'eis diferenciais $R_0, R_1, \dots, R_m$ com $R_j\subset\mathcal{O}_0(U_j)$, $R_j|_{U_{j+1}}\subseteq R_{j+1}$ e $f|_{\{0\}\times U_m}\in R_m$, tal que cada $R_{j+1}$ \'e gerado sobre $R_j|_{U_{j+1}}$ (fechando por somas, produtos, deriva\c{c}\~oes $\partial_{\kappa_0},\partial_\alpha$ e invers\~oes multiplicativas de elementos $u$ que n\~ao se anulam em $\{0\}\times U_{j+1}$ (isto \'e, $u(0,\alpha)\neq 0$ para todo $\alpha\in U_{j+1}$)) por um germe $y\in\mathcal{O}_0(U_{j+1})$ de um dos tr\^es tipos:
+(i)~\emph{alg\'ebrico n\~ao-ramificado em $\kappa_0=0$:} $P(y)=0$ para algum $P\in R_j[Y]$ com $(\partial_Y P)(y)|_{\kappa_0=0}\not\equiv 0$ (n\~ao-nulo em $U_{j+1}$);
+(ii)~\emph{exponencial n\~ao-nulo em $\kappa_0=0$:} $\partial_\alpha y = a y$ e $\partial_{\kappa_0} y = b y$ com $a,b\in R_j$ e $y(0,\alpha)\not\equiv 0$; ou
+(iii)~\emph{primitiva em $\alpha$:} $\partial_\alpha y \in R_j$ e $\partial_{\kappa_0} y \in R_j$.
+\end{definition}
+
+\begin{theorem}[Obstru\c{c}\~ao Param\'etrica de Galois para $\Delta(\kappa_0,\alpha)$ em $\mathcal{C}_{\mathrm{reg}}$]\label{thm:t5}
+Para a fam\'ilia $\kappa(s)\equiv\kappa_0$, $\tau(s)=2\alpha\cos s$, vale em todo $\alpha\in\mathbb{C}$ a identidade exata
+\[
+\left.\frac{\partial^2\Delta(\kappa_0,\alpha)}{\partial\kappa_0^2}\right|_{\kappa_0=0} = -2\pi^2 J_0(2\alpha)^2,
+\]
+onde $J_0$ \'e a fun\c{c}\~ao de Bessel de primeira esp\'ecie de ordem $\nu=0$~\cite{watson1944} (observando-se que o ponto de expans\~ao $\kappa_0=0$ situa-se fora da regi\~ao admiss\'ivel pela desigualdade de Fenchel $\int_0^{2\pi}\kappa\,ds\ge 2\pi$). Como o grupo de Galois diferencial da equa\c{c}\~ao de Bessel $\nu=0$ sobre $\mathbb{C}(\alpha)$ \'e $\mathrm{SL}_2(\mathbb{C})$, a fun\c{c}\~ao $J_0(2\alpha)^2$ n\~ao \'e Liouvilliana sobre $\mathbb{C}(\alpha)$. Consequentemente, $\Delta(\kappa_0,\alpha)\notin\mathcal{C}_{\mathrm{reg}}$ (Defini\c{c}\~ao~\ref{def:creg}); em particular, $\Delta(\kappa_0,\alpha)$ n\~ao admite representa\c{c}\~ao em torres Liouvillianas de germes regulares n\~ao-ramificados em $\kappa_0=0$.
+\end{theorem}
+
+\begin{proof}
+Como $\theta(s)=\int_0^s 2\alpha\cos\xi\,d\xi = 2\alpha\sin s$, temos $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$ e $\theta_B=0$. Pela inteireza de $\Delta$ em $\mathbb{C}^2$ (Teorema~\ref{thm:t4}) e pela paridade $\Delta(-\kappa_0,\alpha)=\Delta(\kappa_0,\alpha)$ (conjuga\c{c}\~ao por $\sigma_3$), a s\'erie de Peano--Baker para $a(2\pi;\kappa_0,\alpha)$ fornece, para $\alpha\in\mathbb{R}$:
+\[
+I_2(2\pi) = -\frac{\kappa_0^2}{4}\int_0^{2\pi}\!\!\int_0^{s_2} e^{2i\alpha(\sin s_2 - \sin s_1)}\,ds_1\,ds_2.
+\]
+Como $\Delta(\kappa_0,\alpha)=2\operatorname{Re}a(2\pi;\kappa_0,\alpha)=2+2\operatorname{Re}I_2(2\pi)+O(\kappa_0^4)$ para $(\kappa_0,\alpha)\in\mathbb{R}^2$, e trocando $(s_1,s_2)\mapsto(s_2,s_1)$ em $\overline{I_2(2\pi)}$ preenche-se o tri\^angulo complementar $0<s_2<s_1<2\pi$ de $[0,2\pi]^2$, obtemos:
+\[
+2\operatorname{Re}I_2(2\pi)
+= -\frac{\kappa_0^2}{4}\int_0^{2\pi}\!\!\int_0^{2\pi} e^{2i\alpha(\sin s_2-\sin s_1)}\,ds_1\,ds_2
+= -\frac{\kappa_0^2}{4}\left|\int_0^{2\pi} e^{2i\alpha\sin s}\,ds\right|^2.
+\]
+Pela representa\c{c}\~ao integral de Hansen--Bessel $\int_0^{2\pi} e^{2i\alpha\sin s}\,ds = 2\pi J_0(2\alpha)$~\cite{watson1944} (real para $\alpha\in\mathbb{R}$), segue $\Delta(\kappa_0,\alpha)=2-\pi^2 J_0(2\alpha)^2\kappa_0^2+O(\kappa_0^4)$, logo
+\[
+\left.\frac{\partial^2\Delta(\kappa_0,\alpha)}{\partial\kappa_0^2}\right|_{\kappa_0=0} = -2\pi^2 J_0(2\alpha)^2,
+\]
+estendendo-se a todo $\alpha\in\mathbb{C}$ por prolongamento anal\'itico de fun\c{c}\~oes inteiras.
+
+Na forma normal de Schr\"odinger da equa\c{c}\~ao de Bessel $\nu=0$~\cite{watson1944}, $w''(x)=r_B(x)w(x)$ com $r_B(x):=-1-\frac{1}{4x^2}$ (relacionada a $J_0(x)=x^{-1/2}w(x)$ pelo fator alg\'ebrico $x^{-1/2}$ de grau~$2$ sobre $\mathbb{C}(x)$):
+\begin{itemize}
+\item \textbf{Caso 1 de Kovacic:} $\beta_0=1/2$, $\beta_\infty=0\Rightarrow \deg P=-1/2\notin\mathbb{Z}_{\ge 0}$, imposs\'ivel.
+\item \textbf{Caso 2 de Kovacic:} para $y^2\in\mathbb{C}(x)$ com $L_3(y)=y'''-4r_B y'-2r_B' y=0$, a holomorfia de $r_B$ em $\mathbb{C}^*$ for\c{c}a $y(x)=x^m P(x)$ ($P\in\mathbb{C}[x]$, $P(0)\neq 0$, $2m\in\mathbb{Z}$); o polin\^omio indicial em $x=0$ \'e $(\rho-1)^3=0$ ($m=1$) e em $\infty$ imp\~oe $1+\deg P=0$ (imposs\'ivel para $\deg P\in\mathbb{N}$). Sem corte de ramo, tampouco existe $\eta\in\mathbb{C}(x)$ resolvendo $\eta''+3\eta\eta'+\eta^3-4r_B\eta-2r_B'=0$: em $a\in\mathbb{C}^*$ os polos s\~ao simples com $c_a\in\{1,2\}$; em $x=0$ o termo $x^{-3}$ imp\~oe $(c_0-1)^3=0\Rightarrow c_0=1$; em $x=\infty$, $\eta=d_0+\frac{d_1}{x}+O(x^{-2})$ satisfaz $d_0\in\{0,\pm 2i\}$ e $d_1=0$ nos tr\^es ramos, contradizendo o teorema dos res\'iduos $d_1=1+\sum_{a\in\mathbb{C}^*}c_a\ge 1$.
+\item \textbf{Caso 3 de Kovacic:} ordem $0<2$ em $x=\infty$, imposs\'ivel.
+\end{itemize}
+Logo $\mathrm{Gal}(\text{Bessel }\nu=0)=\mathrm{SL}_2(\mathbb{C})$ (recuperando via Kovacic o resultado cl\'assico de Liouville~\cite{liouville1841}, invariante sob o fator alg\'ebrico $x^{-1/2}$) e $J_0(2\alpha)$ n\~ao \'e Liouvilliana sobre $\mathbb{C}(\alpha)$; consequentemente $J_0(2\alpha)^2$ tampouco \'e Liouvilliana (caso contr\'ario, sua raiz quadrada $J_0(2\alpha)$ seria extens\~ao alg\'ebrica de uma fun\c{c}\~ao Liouvilliana, logo Liouvilliana).
+
+Por fim, verifica-se por indu\c{c}\~ao na altura $j$ da torre da Defini\c{c}\~ao~\ref{def:creg} que, ao restringir sucessivamente aos subdom\'inios conexos abertos n\~ao-vazios $U=U_0\supseteq U_1\supseteq\dots\supseteq U_m$ (removendo os zeros isolados em $\alpha$ das fun\c{c}\~oes holomorfas n\~ao identicamente nulas invertidas em cada passo), para todo $g\in R_j$ e todo $n\ge 0$, o coeficiente $g_n(\alpha):=\partial_{\kappa_0}^n g(0,\alpha)$ pertence a um corpo diferencial Liouvilliano $L_j$ de fun\c{c}\~oes meromorfas em $U_j$ sobre $\mathbb{C}(\alpha)$: na base $R_0$, todo $g_n$ \'e racional em $\alpha$ ($L_0=\mathbb{C}(\alpha)$); no passo indutivo $R_{j+1}$ sobre $U_{j+1}\subseteq U_j$ a partir de $L_j$:
+(i)~para $P(y)=0$ n\~ao-ramificado em $\kappa_0=0$, $y_0(\alpha)=y(0,\alpha)$ \'e alg\'ebrico sobre $L_j$ e, diferenciando $P(y)=0$ em $\kappa_0$, cada $y_n(\alpha)$ ($n\ge 1$) resolve uma equa\c{c}\~ao linear cujo coeficiente l\'ider $(\partial_Y P)(y_0;0,\alpha)\not\equiv 0$ n\~ao se anula no subdom\'inio $U_{j+1}$, pertencendo portanto a $L_j(y_0)$;
+(ii)~para $\partial_\alpha y=ay$, $\partial_{\kappa_0} y=by$ com $y_0\not\equiv 0$, tem-se $\partial_\alpha y_0/y_0=a_0\in L_j$ (extens\~ao exponencial) e $y_1=b_0 y_0$, $y_2=(b_1+b_0^2)y_0$, etc., todos em $L_j(y_0)$;
+(iii)~para $\partial_\alpha y=a\in R_j$, $\partial_{\kappa_0} y=b\in R_j$, tem-se $\partial_\alpha y_0=a_0\in L_j$ (extens\~ao por primitiva) e $y_n=b_{n-1}\in L_j$ para todo $n\ge 1$.
+Invers\~oes de elementos $u$ com $u_0(\alpha)=u(0,\alpha)\neq 0$ em $U_{j+1}$ permanecem em $L_{j+1}$ pela regra do quociente. Portanto, se $\Delta\in\mathcal{C}_{\mathrm{reg}}$, ent\~ao a restri\c{c}\~ao de $\partial_{\kappa_0}^2\Delta(0,\alpha)=-2\pi^2 J_0(2\alpha)^2$ a $U_m$ seria Liouvilliana sobre $\mathbb{C}(\alpha)$, contradi\c{c}\~ao.
+\end{proof}
+
+\begin{remark}[Restri\c{c}\~ao de escopo do Teorema~\ref{thm:t5}]
+Os zeros $\alpha_1\approx 1{,}2024$, $\alpha_2\approx 2{,}7600$ de $J_0(2\alpha)$ correspondem ao efeito de \emph{Coherent Destruction of Tunneling} (CDT)~\cite{grossmann1991,grifoni1998,barata2000}. A conclus\~ao do Teorema~\ref{thm:t5} aplica-se estritamente \`a classe $\mathcal{C}_{\mathrm{reg}}$ (Defini\c{c}\~ao~\ref{def:creg}) em torno do ponto degenerado $\kappa_0=0$ (fora da regi\~ao de Fenchel $\int_0^{2\pi}\kappa\,ds\ge 2\pi$), n\~ao excluindo automaticamente torres Liouvillianas globais que admitam singularidades ou ramifica\c{c}\~oes cancel\'aveis em $\kappa_0=0$ (como $(e^{\kappa_0 g(\alpha)}-1)/\kappa_0$, $e^{u(\alpha)/\kappa_0}$ ou $\cosh(\sqrt{\kappa_0}\,g(\alpha))$), nem representa\c{c}\~oes por fun\c{c}\~oes especiais n\~ao-Liouvillianas ou a Liouvillianidade de fatias isoladas $\kappa_0^*\neq 0$. A Figura~\ref{fig:bessel_floquet} ilustra numericamente a identidade de Bessel e a oscila\c{c}\~ao de $\Delta(\kappa_0,\alpha)$.
+\end{remark}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figura1_dg26.png}
+\caption{(Esq.) Concord\^ancia num\'erica heur\'istica entre a segunda varia\c{c}\~ao de $\Delta$ e $-2\pi^2 J_0(2\alpha)^2$ (erro m\'aximo $8{,}35\times 10^{-14}$; Ap\^endice~\ref{app:numerico}), evidenciando degeneresc\^encia de 6.\textsuperscript{a} ordem nos zeros de Bessel $\alpha_1\approx 1{,}2024$ e $\alpha_2\approx 2{,}7600$ (pois $\Delta=2-4h^2$ com $h$ \'impar em $\kappa_0$ anula tamb\'em $\partial_{\kappa_0}^4\Delta(0,\alpha_j)=0$, restando $\partial_{\kappa_0}^6\Delta(0,\alpha_j)\neq 0$). (Dir.) Oscila\c{c}\~ao de $\Delta(\kappa_0,\alpha)$ para $\alpha=0$ e $\alpha=1{,}0$.}
+\label{fig:bessel_floquet}
+\end{figure}
+
+\section{Teorema 6: Deslocamento de Posi\c{c}\~ao em \texorpdfstring{$\mathrm{SE}(3)$}{SE(3)}, Fun\c{c}\~ao de Struve \texorpdfstring{$\mathbf{H}_0$}{H0} e Obstru\c{c}\~ao Espectral}
+
+Analisamos agora o funcional de posi\c{c}\~ao $\Delta\gamma(\kappa_0,\alpha)=(\Delta\gamma_1,\Delta\gamma_2,\Delta\gamma_3):=\int_0^{2\pi}T(s;\kappa_0,\alpha)\,ds$ em $\mathrm{SE}(3)$ (regularizado em $\kappa_0=0$ pelo referencial de Bishop / limite lateral $\kappa_0\to 0^+$) e a estrutura espectral da fam\'ilia $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$ frente \`a classe de potenciais de g\^enero finito~\cite{grinevich1997}. Defina a fun\c{c}\~ao de Struve de ordem zero~\cite{watson1944,dlmf}:
+\[
+\mathbf{H}_0(z) := \frac{2}{\pi}\int_0^{\pi/2}\sin(z\sin u)\,du \qquad (z\in\mathbb{C}).
+\]
+
+\begin{remark}[Atribui\c{c}\~ao bibliogr\'afica e cobertura formal]
+No Teorema~\ref{thm:t6}: (a)~a EDO n\~ao-homog\^enea de $\mathbf{H}_0$ e sua representa\c{c}\~ao por varia\c{c}\~ao de par\^ametros s\~ao cl\'assicas~\cite{watson1944,dlmf}; (b)~o par $(J_0(2\alpha),\mathbf{H}_0(2\alpha))$ aparece no limite $\nu\to 0$ da solu\c{c}\~ao auxiliar de quarto-per\'iodo em~\cite[Se\c{c}\~ao~IV.1, eq.~(95) em \texttt{arXiv:1809.00558}]{schmidt2019} (onde $\mathbf{H}_0$ cancela-se na quase-energia de Floquet), enquanto aqui se estabelecem a sobreviv\^encia de $\pi^2\mathbf{H}_0(2\alpha)$ na terceira coordenada de $\partial_{\kappa_0}\Delta\gamma|_0$ em $\mathrm{SE}(3)$ e a redu\c{c}\~ao $\Delta\gamma_2\equiv 0$ sobre $\Delta=2$; (c)~a expans\~ao de Jacobi--Anger~\cite[\S10.12]{dlmf} (notando-se que a cota cl\'assica $|J_n(2\alpha)|\le |\alpha|^n/n!$ para $\alpha\in\mathbb{R}$~\cite[\S10.14]{dlmf} \'e mais forte que a cota elementar com fator $e^{\alpha^2}$ abaixo, mantida para corresponder diretamente \`a prova formalizada em Lean), a f\'ormula quociente de Its--Kotlyarov~\cite{its1976,gesztesy2003,matveev2008,bertola2017} e a teoria de Nevanlinna~\cite{hayman1964,nevanlinna1970} fundamentam a exclus\~ao \emph{finite-gap} de todo g\^enero $g\ge 0$ para $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$. Na formaliza\c{c}\~ao do Ap\^endice~\ref{app:lean}, \texttt{Statement\_T6.lean} (com \texttt{Proof\_CategoryB\_FiniteGapObstruction.lean}) verifica no kernel os itens~(a), a derivada de 1.\textsuperscript{a} ordem e $\Delta\gamma_2\equiv 0$ sobre $\Delta=2$ em~(b), o suporte infinito ($n\ge 2\alpha^2$), a cota super-exponencial, a independ\^encia linear de $\{\psi^{(n)}\}$ e a exclus\~ao $g\in\{0,1\}$ em~(c); residem integralmente na camada anal\'itica a conclus\~ao de n\~ao-Liouvillianidade em 1.\textsuperscript{a} ordem em $\mathcal{C}_{\mathrm{reg}}$, a observa\c{c}\~ao complementar sobre o ramo $\Delta=-2$ e a exclus\~ao \emph{finite-gap} para todo g\^enero $g\ge 2$.
+\end{remark}
+
+\begin{theorem}[Obstru\c{c}\~ao de 1.\textsuperscript{a} Ordem em $\mathrm{SE}(3)$, Redu\c{c}\~ao por Simetria e Estrutura Espectral]\label{thm:t6}
+Para a fam\'ilia $\kappa(s)\equiv\kappa_0$, $\tau(s)=2\alpha\cos s$ ($\alpha\in\mathbb{R}$):
+\begin{enumerate}
+\item[(a)] \textbf{EDO de Bessel n\~ao-homog\^enea para $\mathbf{H}_0$:} para todo $z\in\mathbb{C}$,
+\[
+z\,\mathbf{H}_0''(z) + \mathbf{H}_0'(z) + z\,\mathbf{H}_0(z) = \frac{2}{\pi}.
+\]
+Em particular, $\mathbf{H}_0$ \'e linearmente independente do n\'ucleo homog\^eneo $\ker\mathcal{L}_0$ de $\mathcal{L}_0(y)=zy''+y'+zy$, e $\operatorname{Im}J_0(2\alpha)=\operatorname{Im}\mathbf{H}_0(2\alpha)=0$ para todo $\alpha\in\mathbb{R}$.
+\item[(b)] \textbf{Varia\c{c}\~ao de 1.\textsuperscript{a} ordem em $\mathrm{SE}(3)$ e redu\c{c}\~ao por simetria:} regularizando $\Delta\gamma(\kappa_0,\alpha)$ em $\kappa_0=0$ pelo referencial de Bishop (ou limite lateral $\kappa_0\to 0^+$), vale
+\[
+\left.\frac{\partial \Delta\gamma(\kappa_0,\alpha)}{\partial \kappa_0}\right|_{\kappa_0=0}
+= \Bigl(0,\; 2\pi^2 J_0(2\alpha),\; \pi^2 \mathbf{H}_0(2\alpha)\Bigr).
+\]
+Logo, na classe $\mathcal{C}_{\mathrm{reg}}$ (Defini\c{c}\~ao~\ref{def:creg}), o funcional de posi\c{c}\~ao de N\'ivel~3 j\'a sai da classe Liouvilliana em \emph{primeira} ordem em $\kappa_0$ (via $J_0(2\alpha)$) e envolve em sua terceira coordenada a fun\c{c}\~ao de Struve $\mathbf{H}_0(2\alpha)$, solu\c{c}\~ao particular da EDO de Bessel n\~ao-homog\^enea. Ademais, sobre o ramo $\Delta(\kappa_0,\alpha)=2$ de $\mathcal{L}_{\mathrm{ref}}$ ($\operatorname{Re}b(\pi)=0$), a reflex\~ao espinorial $a(2\pi-s)=\overline{a(s)}$, $b(2\pi-s)=-\overline{b(s)}$ for\c{c}a $\Delta\gamma_2(\kappa_0,\alpha)\equiv 0$ identicamente (em contraste complementar com as duas involu\c{c}\~oes normais de $180^\circ$ de~\cite{karcher2020,karcher2021} e com a engenharia de curvas fechadas em controle qu\^antico geom\'etrico~\cite{zeng2019,barnes2022,nelson2023}).
+\item[(c)] \textbf{Suporte de Fourier infinito, decaimento super-exponencial e obstru\c{c}\~oes espectrais:} pela expans\~ao cl\'assica de Jacobi--Anger~\cite[\S10.12]{dlmf}, para todo $n\in\mathbb{N}$ e todo $z\in\mathbb{C}$, o $n$-\'esimo coeficiente de Fourier de $e^{iz\sin s}$ coincide com a s\'erie de Bessel $J_n(z)=\sum_{k=0}^{\infty}\frac{(-1)^k}{k!(n+k)!}(z/2)^{n+2k}$. Para todo $\alpha\neq 0$:
+\begin{itemize}
+\item $J_n(2\alpha)\neq 0$ para todo $n\ge 2\alpha^2$ (suporte de Fourier infinito) e $|J_n(2\alpha)| \le \frac{|\alpha|^n}{n!}\,e^{\alpha^2}$ para todo $n\in\mathbb{N}$;
+\item $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$ ($\kappa_0\neq 0$) estende-se a uma fun\c{c}\~ao inteira sem polos em $\mathbb{C}$, n\~ao \'e duplamente peri\'odica (excluindo potenciais el\'ipticos estritamente duplamente peri\'odicos via Liouville), n\~ao coincide com nenhuma fun\c{c}\~ao racional trigonom\'etrica $P(e^{is})/Q(e^{is})$, e suas derivadas $\{\psi^{(n)}\}_{n\ge 0}$ s\~ao linearmente independentes sobre $\mathbb{C}$, excluindo toda EDO linear homog\^enea de coeficientes constantes e, em particular, as equa\c{c}\~oes estacion\'arias AKNS/NLS de m\'odulo constante de g\^eneros $g=0$ (ondas planas), $g=1$ (NLS c\'ubica estacion\'aria) e $g=2$ (mKdV complexa estacion\'aria). (Ressalva: a partir do 4.\textsuperscript{o} fluxo estacion\'ario AKNS/NLS, $g\ge 3$, ocorrem termos n\~ao-lineares com derivadas como $|\psi_s|^2\psi=\kappa_0^2\tau(s)^2\psi$ cujo coeficiente n\~ao \'e constante quando $\tau(s)=2\alpha\cos s$.)
+\item Mais geralmente (na camada anal\'itica para $g\ge 2$), $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$ ($\kappa_0\neq 0$, $\alpha\neq 0$) n\~ao coincide com nenhum potencial \emph{finite-gap} de g\^enero finito $g\ge 0$ da NLS focalizante.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a)~Derivando $\mathbf{H}_0(z)$ duas vezes sob o sinal da integral e aplicando o Teorema Fundamental do C\'alculo a $G(u)=-\cos u\cos(z\sin u)$ em $[0,\pi/2]$ (onde $G'(u)=\sin u\cos(z\sin u)+z\cos^2 u\sin(z\sin u)$ e $G(\pi/2)-G(0)=1$), obt\'em-se diretamente $z\mathbf{H}_0''+\mathbf{H}_0'+z\mathbf{H}_0=2/\pi\neq 0$, logo $\mathbf{H}_0\notin\ker\mathcal{L}_0$. Pelo wronskiano $W(J_0,Y_0)=\frac{2}{\pi z}$~\cite[\S\S10.5, 11.2]{dlmf}, a f\'ormula de varia\c{c}\~ao de par\^ametros d\'a $\mathbf{H}_0(z)=Y_0(z)\int_0^z J_0(t)\,dt - J_0(z)\int_0^z Y_0(t)\,dt$, de modo que $\mathbf{H}_0$ reside em uma extens\~ao por primitivas (grupo de Galois $\le\mathbb{G}_a^2$) \emph{sobre} o corpo de Picard--Vessiot homog\^eneo $\mathbb{C}(z)\langle J_0,Y_0\rangle$~\cite{watson1944,dlmf}.
+
+(b)~Pela homogeneidade da s\'erie de Peano--Baker no referencial de Bishop (estendendo $\Delta\gamma$ com suavidade a $\kappa_0=0$ pelo limite lateral $\kappa_0\to 0^+$), $a(s;\kappa_0,\alpha)=1+O(\kappa_0^2)$ e $b(s;\kappa_0,\alpha)=\frac{\kappa_0}{2}\int_0^s e^{2i\alpha\sin\xi}\,d\xi+O(\kappa_0^3)$ uniformemente em $s\in[0,2\pi]$, donde $\partial_{\kappa_0}T(s)|_0=(0,\,\int_0^s\cos(2\alpha\sin\xi)\,d\xi,\,\int_0^s\sin(2\alpha\sin\xi)\,d\xi)$. Integrando por partes em $[0,2\pi]$ e usando as simetrias $\xi\mapsto 2\pi-\xi$ e $u\mapsto \pi-u$, resultam exatamente $\int_0^{2\pi}(2\pi-\xi)\cos(2\alpha\sin\xi)\,d\xi=2\pi^2 J_0(2\alpha)$ e $\int_0^{2\pi}(2\pi-\xi)\sin(2\alpha\sin\xi)\,d\xi=\pi^2\mathbf{H}_0(2\alpha)$. Pelo mesmo argumento indutivo em torres de germes da demonstra\c{c}\~ao do Teorema~\ref{thm:t5}, a n\~ao-Liouvillianidade de $J_0(2\alpha)$ sobre $\mathbb{C}(\alpha)$ impede que $\Delta\gamma_2(\kappa_0,\alpha)$ perten\c{c}a a $\mathcal{C}_{\mathrm{reg}}$ (Defini\c{c}\~ao~\ref{def:creg}). No ramo $\operatorname{Re}b(\pi)=0$ ($\Delta=2$), combinando esta condi\c{c}\~ao com $\operatorname{Im}a(\pi)=0$ (estabelecida no Passo~2(a) do Teorema~\ref{thm:t4} via $\psi(\pi-s)=\psi(s)$), o par $(\overline{a(2\pi-s)},-\overline{b(2\pi-s)})$ resolve a mesma EDO espinorial sob $\overline{\psi(2\pi-s)}=\psi(s)$ com os mesmos dados iniciais em $s=\pi$; por unicidade, $a(2\pi-s)=\overline{a(s)}$ e $b(2\pi-s)=-\overline{b(s)}$, tornando $2\operatorname{Re}(\overline{a(s)}b(s))$ \'impar em torno de $\pi$ e anulando identicamente $\Delta\gamma_2(\kappa_0,\alpha)$.
+
+(c)~Expandindo $e^{iz\sin s}=\sum_{m=0}^\infty \frac{(iz)^m}{m!}\bigl(\frac{e^{is}-e^{-is}}{2i}\bigr)^m$ e trocando soma e integral em $[0,2\pi]$ por converg\^encia dominada, sobrevive exatamente a s\'erie de $J_n(z)$. Para $\alpha\neq 0$ e $n\ge 2\alpha^2$, fatorando $t_0=\alpha^n/n!\neq 0$, a cauda $k\ge 1$ \'e estritamente majorada por $\frac{2}{3}|t_0|<|t_0|$, for\c{c}ando $J_n(2\alpha)\neq 0$ para infinitos $n\in\mathbb{N}$, enquanto $(n+k)!\ge n!\,k!$ fornece $|J_n(2\alpha)|\le \frac{|\alpha|^n}{n!}e^{\alpha^2}$. Pelo Teorema de Liouville, nenhuma fun\c{c}\~ao inteira n\~ao-constante \'e duplamente peri\'odica, e a domin\^ancia assint\'otica de $J_n(2\alpha)$ exclui quocientes $P(e^{is})/Q(e^{is})$. Por indu\c{c}\~ao em $n$, $\psi^{(n)}(s)/\psi(s)=\sum_{k=-n}^n a_{n,k}e^{iks}$ tem coeficiente l\'ider $a_{n,n}=(i\alpha)^n\neq 0$, donde a ortogonalidade de $\{e^{ims}\}$ em $[0,2\pi]$ garante a independ\^encia linear de $\{\psi^{(n)}\}_{n\ge 0}$ sobre $\mathbb{C}$. Na teoria espectral de~\cite{grinevich1997}, potenciais de g\^enero $g=0$ imp\~oem tor\c{c}\~ao constante, e potenciais meromorfos de g\^enero $g\ge 1$ com polo finito mais pr\'oximo \`a dist\^ancia $R>0$ do eixo real satisfazem $\limsup_{|n|\to\infty}|\hat\psi(n)|^{1/|n|}=e^{-R}>0$ (por Paley--Wiener / Cauchy--Hadamard), incompat\'ivel com o decaimento super-exponencial $\lim_{|n|\to\infty}|\hat\psi(n)|^{1/|n|}=0$ de $\psi$. Para excluir \emph{incondicionalmente todo g\^enero $g\ge 0$}, recorre-se \`a f\'ormula quociente de Its--Kotlyarov para potenciais \emph{finite-gap} suaves da NLS focalizante~\cite{its1976,matveev2008,gesztesy2003,bertola2017}: $\psi_{\mathrm{fg}}(z)=A\,e^{i(az+b)}\frac{\Theta(Uz+V_1)}{\Theta(Uz+V_2)}$. Como cada fun\c{c}\~ao teta de Riemann inteira satisfaz $\log|\Theta(Uz+V_j)|\le C(|z|^2+1)$, sua fun\c{c}\~ao caracter\'istica de Nevanlinna obedece a $T(r,\Theta(Uz+V_j))=O(r^2)$; por subaditividade em produtos e quocientes (1.\textsuperscript{o} Teorema Fundamental de Nevanlinna~\cite{hayman1964,nevanlinna1970}), segue $T(r,\psi_{\mathrm{fg}})=O(r^2)$ (ordem de Nevanlinna $\rho(\psi_{\mathrm{fg}})\le 2$). O mesmo limite $\rho\le 2$ abrange os limites degenerados suaves de curvas espectrais singulares da hierarquia NLS focalizante~\cite{gesztesy2003,matveev2008}: tais solu\c{c}\~oes admitem representa\c{c}\~oes determinantais de Darboux/Matveev como quocientes finitos de combina\c{c}\~oes de polin\^omios ($\rho=0$), exponenciais lineares ($\rho\le 1$) e fun\c{c}\~oes teta de Riemann de g\^enero residual $g'<g$ ($\rho\le 2$), cuja fun\c{c}\~ao caracter\'istica de Nevanlinna permanece $T(r,\cdot)=O(r^2)$ por subaditividade de $T(r,\cdot)$ em somas, produtos e quocientes~\cite{hayman1964,nevanlinna1970} (com $\rho\le 1$ nas degenera\c{c}\~oes totais $g'=0$, como multiss\'olitons e \emph{breathers}, e $\rho\le 2$ nas degenera\c{c}\~oes parciais $1\le g'<g$). Em contraste, $\psi(z)=\kappa_0 e^{2i\alpha\sin z}$ satisfaz $\log|\psi(-i\,\operatorname{sgn}(\alpha)\,r)|=\log|\kappa_0|+2|\alpha|\sinh r$, donde, pela desigualdade de Poisson--Jensen ($\log^+ M(r,\psi)\le 3\,T(2r,\psi)$), tem ordem infinita $\rho(\psi)=\infty$. Em harmonia com os teoremas de densidade de curvas \emph{finite-gap} fechadas em $\mathbb{R}^3$~\cite{grinevich2001,klein2020} (e extens\~oes em $\mathbb{H}^3$ e formas espaciais 2D em~\cite{klein2020b}, distintas da teoria espectral 2D em~\cite{taimanov2006,bohle2008,kilian2015}), pela exclus\~ao incondicional de todos os g\^eneros $g\ge 0$, nenhuma aproxima\c{c}\~ao \emph{finite-gap} $\psi_k\to\psi$ em $W^{2,2}$ (ou $C^\infty$) no sentido de~\cite{grinevich2001,klein2020} pode estabilizar em um potencial \emph{finite-gap} limite de g\^enero fixo; em particular, se a sequ\^encia estiver contida em uma fam\'ilia compacta de g\^enero limitado $\le G$, seu limite permaneceria de g\^enero $\le G$, contrariando o Teorema~\ref{thm:t6}(c).
+\end{proof}
+
+\begin{remark}[Observa\c{c}\~ao complementar sobre o ramo $\Delta=-2$ e escopo em N\'ivel~3]
+Na camada anal\'itica (fora da formaliza\c{c}\~ao de \texttt{Statement\_T6.lean}), o mesmo mecanismo de simetria aplica-se ao ramo $\Delta(\kappa_0,\alpha)=-2$, onde $a(\pi)=0$ e $\operatorname{Im}b(\pi)=0$: a reflex\~ao espinorial $(-\overline{a(2\pi-s)},+\overline{b(2\pi-s)})$ resolve a EDO com os mesmos dados em $s=\pi$, impondo igualmente $\Delta\gamma_2(\kappa_0,\alpha)\equiv 0$. Em ambos os ramos ($\Delta=\pm 2$), a anula\c{c}\~ao da segunda coordenada n\~ao elimina a obstru\c{c}\~ao de fechamento de N\'ivel~3 nas coordenadas remanescentes $(\Delta\gamma_1,\Delta\gamma_3)$.
+\end{remark}
+
+\section{Considera\c{c}\~oes Finais}
+
+Como nota t\'ecnica preparat\'oria e estudo de caso diagn\'ostico, os seis teoremas reunidos organizam-se em tr\^es eixos complementares:
+\begin{enumerate}
+\item \textbf{Obstru\c{c}\~oes diferenciais e alg\'ebricas na fam\'ilia-teste $(\kappa_0,2\alpha\cos s)$:} os Teoremas~\ref{thm:t1}, \ref{thm:t4} e~\ref{thm:t5} mostram que, nessa fatia de dois par\^ametros, a EDO espinorial no gauge de Frenet--Serret e a equa\c{c}\~ao de Bessel $\nu=0$ possuem grupo de Galois diferencial $\mathrm{SL}_2(\mathbb{C})$~\cite{kovacic1986,duval1992,blazquezsanz2023,liouville1841}, o l\'ocus de fechamento do referencial (N\'ivel~2) $\mathcal{L}_{\mathrm{ref}}$ \'e Zariski-denso em $\mathbb{R}^2$ (logo n\~ao-alg\'ebrico), e $\Delta(\kappa_0,\alpha)$ n\~ao pertence a torres Liouvillianas de germes regulares n\~ao-ramificados em $\kappa_0=0$ ($\mathcal{C}_{\mathrm{reg}}$).
+\item \textbf{Crit\'erios integrais de fechamento (Magnus vs.\ Peano--Baker):} o Teorema~\ref{thm:t2} sintetiza a viola\c{c}\~ao universal do crit\'erio suficiente $\pi$ da s\'erie de Magnus via Teorema de Fenchel~\cite{fenchel1929,moan2008,blanes2009,lakos2023}, enquanto o Teorema~\ref{thm:t3} re\'une a caracteriza\c{c}\~ao globalmente convergente por s\'erie de Peano--Baker em $\mathrm{SU}(2)$~\cite{hwang1981,chen1977,baake2011,tsai2005,tao2012,giusteri2018}, equivalente \`a integra\c{c}\~ao direta da EDO.
+\item \textbf{Estrutura em $\mathrm{SE}(3)$ e exclus\~ao \emph{finite-gap} na fam\'ilia-teste:} o Teorema~\ref{thm:t6} estabelece que a varia\c{c}\~ao de 1.\textsuperscript{a} ordem de $\Delta\gamma$ em $\kappa_0=0$ envolve $J_0(2\alpha)$ e $\mathbf{H}_0(2\alpha)$, que $\Delta\gamma_2\equiv 0$ sobre o ramo $\Delta=2$, e que $\psi(s)=\kappa_0 e^{2i\alpha\sin s}$ n\~ao \'e um potencial \emph{finite-gap} de nenhum g\^enero finito $g\ge 0$ ($\rho=\infty$ vs.\ $\rho\le 2$)~\cite{its1976,gesztesy2003,matveev2008,bertola2017,hayman1964,nevanlinna1970}.
+\end{enumerate}
+
+Permanecem em aberto as quest\~oes centrais ligadas ao Problema~\ref{prob:geral}: a caracteriza\c{c}\~ao efetiva geral em $\mathrm{SE}(3)$ sem integra\c{c}\~ao de EDO sobre espa\c{c}os funcionais naturais, a densidade de Zariski do l\'ocus completo de N\'ivel~3 ($\{\Delta=\pm 2,\,\Delta\gamma=0\}$) em $\mathbb{R}^2$ e o comportamento de torres Liouvillianas globais que admitam singularidades ou ramifica\c{c}\~oes cancel\'aveis em $\kappa_0=0$.
+
+\appendix
+
+\section{Verifica\c{c}\~ao Num\'erica Heur\'istica: Su\'ite Can\^onica e Controles N1--N4}
+\label{app:numerico}
+
+\noindent\textbf{Estatuto computacional.} Todos os experimentos num\'ericos relatados neste ap\^endice (quadratura composta de Gauss--Legendre em dupla precis\~ao, integra\c{c}\~ao adaptativa \texttt{DOP853} e avalia\c{c}\~oes em 30 d\'igitos via \texttt{mpmath}) constituem \emph{verifica\c{c}\~ao num\'erica heur\'istica em ponto flutuante}, com finalidade estritamente diagn\'ostica e ilustrativa; n\~ao constituem demonstra\c{c}\~oes rigorosas por aritm\'etica intervalar com arredondamento direcionado.
+
+Para ilustrar numericamente o Teorema~\ref{thm:t3}, os tr\^es n\'iveis de fechamento e os Teoremas~\ref{thm:t5}--\ref{thm:t6}, utilizou-se uma su\'ite fechada de curvas expl\'icitas (C1--C4) e controles negativos objetivos (N1--N4), via quadratura espectral composta de Gauss--Legendre (16 n\'os por painel, dupla precis\~ao) com $N\ge 2K_L$ (Tabela~\ref{tab:suite}):
+
+\begin{itemize}
+\item \textbf{C1 (C\'irculo Unit\'ario Planar, controle abeliano):} $\kappa(s)\equiv 1$, $\tau(s)\equiv 0$, $\psi(s)\equiv 1$, $L=2\pi$, $\theta_B=0$.
+\item \textbf{C2 (Sela Trigonom\'etrica Suave, $\theta_B=0$):} $\gamma(t)=(\cos t,\sin t,\tfrac{1}{2}\cos 2t)$, $t\in[0,2\pi]$ ($C^\infty$, n\~ao-planar, tor\c{c}\~ao \'impar implicando $\theta_B=0$).
+\item \textbf{C3 (N\'o de Trevo $(2,3)$, $\theta_B\neq 0$):} $\gamma(t)=((2+\cos 3t)\cos 2t,(2+\cos 3t)\sin 2t,\sin 3t)$, $t\in[0,2\pi]$ ($C^\infty$, n\~ao-planar, holonomia normal n\~ao-trivial $\theta_B\approx 15{,}5934\,\mathrm{rad}$).
+\item \textbf{C4 (Oito Planar com Inflex\~oes $\kappa=0$):} $\gamma(t)=(\sin t,\tfrac{1}{2}\sin 2t,0)$, $t\in[0,2\pi]$ ($\kappa(0)=\kappa(\pi)=0$, curvatura com sinal $k_1(s)$ suave em Bishop, $k_2\equiv 0$, $\theta_B=0$).
+\item \textbf{N1 (Rejei\c{c}\~ao por falha de (i)):} semic\'irculo $\psi(s)\equiv 1$, $L=\pi$, $\theta_B=0$ ($|b(L)|=1$, $|a(L)^2-1|=1$, $\|\Delta\gamma\|_2=2$).
+\item \textbf{N2 (Satisfaz (i), rejei\c{c}\~ao por falha de (ii)):} tri\^angulo esf\'erico de $3$ arcos $\psi(s)=1$ em $[0,\pi/2)$, $\psi(s)=i$ em $[\pi/2,\pi)$, $\psi(s)=-1$ em $[\pi,3\pi/2]$, $L=3\pi/2$, $\theta_B=0$ ($|b(L)|=0$, $|a(L)^2-1|=\sqrt{2}$).
+\item \textbf{N3 (Satisfaz (i) e (ii), rejei\c{c}\~ao por falha de (iii)):} h\'elice circular $\kappa\equiv 1$, $\tau\equiv 1$, $\psi(s)=e^{is}$, $L=\sqrt{2}\pi$, $\theta_B=-\sqrt{2}\pi$ ($|b(L)|=0$, $|a(L)^2-e^{-i\theta_B}|=0$, $\|\Delta\gamma\|_2=\pi$).
+\item \textbf{N4 (Converg\^encia $L^1\setminus C^0$, rejei\c{c}\~ao de suavidade $C^\infty$):} pista de atletismo (\emph{stadium}) $\psi(s)=1$ em $[0,\pi)\cup[\pi+1,2\pi+1)$ e $\psi(s)=0$ em $[\pi,\pi+1)\cup[2\pi+1,2\pi+2)$, $L=2\pi+2$, $\theta_B=0$ (satisfaz (i)--(iii) em $C^{1,1}$, mas possui $4$ saltos unit\'arios em $\kappa$).
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+Caso & $L$ & $K_L$ & $N$ & $|b(L)|$ & $|a(L)^2-e^{-i\theta_B}|$ & $\|\Delta\gamma\|_2$ & Cauda $R_N$ / Status \\
+\midrule
+C1 (C\'irculo)  & $6{,}2832$ & $3{,}1416$ & 30 & $9{,}76\times 10^{-16}$ & $2{,}22\times 10^{-15}$ & $1{,}11\times 10^{-15}$ & $\le 3{,}10\times 10^{-18}$ (Fechada $C^\infty$) \\
+C2 (Sela)       & $7{,}6404$ & $4{,}2601$ & 42 & $4{,}01\times 10^{-16}$ & $1{,}41\times 10^{-15}$ & $3{,}42\times 10^{-15}$ & $\le 1{,}94\times 10^{-25}$ (Fechada $C^\infty$) \\
+C3 (Trevo)      & $31{,}8986$ & $8{,}9112$ & 64 & $6{,}21\times 10^{-15}$ & $3{,}20\times 10^{-14}$ & $5{,}29\times 10^{-14}$ & $\le 4{,}93\times 10^{-29}$ (Fechada $C^\infty$) \\
+C4 (Oito)       & $6{,}0972$ & $4{,}7124$ & 40 & $6{,}90\times 10^{-16}$ & $0{,}00$                & $2{,}36\times 10^{-15}$ & $\le 1{,}04\times 10^{-21}$ (Fechada $C^\infty$) \\
+\midrule
+N1 (Semic\'irc.)& $3{,}1416$ & $1{,}5708$ & 24 & $1{,}00$                & $1{,}00$                & $2{,}00$                & Rejeitada: falha (i), (ii), (iii) \\
+N2 (Tri\^ang.)  & $4{,}7124$ & $2{,}3562$ & 28 & $3{,}07\times 10^{-16}$ & $1{,}41$                & $3{,}46$                & Rejeitada: falha (ii), (iii) \\
+N3 (H\'elice)   & $4{,}4429$ & $2{,}2214$ & 30 & $7{,}26\times 10^{-17}$ & $1{,}57\times 10^{-16}$ & $3{,}14$                & Rejeitada: falha (iii) \\
+N4 (Stadium)    & $8{,}2832$ & $3{,}1416$ & 30 & $6{,}17\times 10^{-16}$ & $1{,}33\times 10^{-15}$ & $1{,}44\times 10^{-15}$ & Rejeitada $C^\infty$ ($L^1\setminus C^0$) \\
+\bottomrule
+\end{tabular}
+\caption{Sa\'idas num\'ericas heur\'isticas em dupla precis\~ao para a su\'ite can\^onica fechada (C1--C4) e controles negativos objetivos (N1--N4), todos com $N \ge 2K_L$.}
+\label{tab:suite}
+\end{table}
+
+\noindent\textbf{Checagens num\'ericas heur\'isticas dos Teoremas~\ref{thm:t5} e~\ref{thm:t6}.} Para a identidade do Teorema~\ref{thm:t5}, a discrep\^ancia m\'axima medida em ponto flutuante entre a derivada segunda num\'erica de $\Delta(\kappa_0,\alpha)$ em $\kappa_0=0$ e $-2\pi^2 J_0(2\alpha)^2$ \'e $8{,}35\times 10^{-14}$ (Figura~\ref{fig:bessel_floquet}). Para o Teorema~\ref{thm:t6}, a avalia\c{c}\~ao direta da EDO de Struve em ponto flutuante apresenta res\'iduo m\'aximo $7{,}77\times 10^{-16}$ em $\mathbb{R}$ e $1{,}97\times 10^{-31}$ em $\mathbb{C}$ com aritm\'etica heur\'istica de 30 d\'igitos em \texttt{mpmath}, a varia\c{c}\~ao de 1.\textsuperscript{a} ordem $\partial_{\kappa_0}\Delta\gamma(0,\alpha)$ via integrador \texttt{DOP853} concorda com $(0,2\pi^2 J_0(2\alpha),\pi^2\mathbf{H}_0(2\alpha))$ com erro m\'aximo $2{,}33\times 10^{-14}$, e todos os 36 harm\^onicos testados satisfazem $0<|J_n(2\alpha)|\le\frac{|\alpha|^n}{n!}e^{\alpha^2}$ (raz\~ao m\'axima $0{,}7596$).
+
+\section{Registro T\'ecnico da Verifica\c{c}\~ao Mec\^anica em Lean~4 + Mathlib}
+\label{app:lean}
+
+{\emergencystretch=3em Como registro t\'ecnico de verifica\c{c}\~ao mec\^anica, os seis teoremas reunidos neste artigo s\~ao acompanhados no diret\'orio \texttt{lean/} por uma formaliza\c{c}\~ao em Lean~4 + Mathlib~v4.21.0, organizada com os enunciados dos seis teoremas separados em arquivos distintos no diret\'orio \texttt{lean/Statements/} (\texttt{Statement\_\allowbreak T1.lean} a \texttt{Statement\_\allowbreak T6.lean}, sobre as defini\c{c}\~oes compartilhadas em \texttt{Statements/CoreDefinitions.lean} e reexportados em \texttt{TheoremStatements.lean}, sem enunciado formal do problema geral em aberto), acompanhados por \texttt{MainProof.lean}, \texttt{KovacicCommon.lean} e 26 m\'odulos de prova \texttt{Proof\_\allowbreak *.lean} (36 arquivos \texttt{.lean} no total). Todos os seis enunciados formais (\texttt{theorem1\_full} a \texttt{theorem6\_full}) e os m\'odulos auxiliares da Tabela~\ref{tab:cobertura} s\~ao reunidos em conjun\c{c}\~ao em \texttt{MainProof.lean} sob \texttt{dg26\_\allowbreak all\_\allowbreak with\_\allowbreak theorem6\_\allowbreak residual\_\allowbreak proved}, com todos os comandos \texttt{\#print axioms} certificados estritamente em \texttt{\{propext, Classical.choice, Quot.sound\}} e zero \texttt{sorry}, zero \texttt{admit} e zero \texttt{grind}.
+
+\noindent\textbf{Fronteiras estruturais dos enunciados formais e camada anal\'itica.} Para transpar\^encia formal completa entre as Se\c{c}\~oes~1--7 e os tipos em Lean~4:
+(a)~\emph{Escopo de periodicidade:} \texttt{CurvatureTorsionData} e \texttt{IsClosedCurveInR3} restringem o escopo formal a imers\~oes $C^\infty$ com $\kappa>0$ e per\'iodo fixo $L$; no regime Bishop, \texttt{bishop\_global\_periodicity} prova estritamente a implica\c{c}\~ao direta ($\to$) no regime cl\'assico (e n\~ao a equival\^encia em $L^1$);
+(b)~\emph{Teorema~1:} \texttt{Statement\_T1.lean} formaliza no kernel a exclus\~ao dos Casos~1--2 de Kovacic e os limites assint\'oticos de irregularidade do Caso~3; permanecem na camada anal\'itica a exclus\~ao de grupos finitos primitivos no Caso~3, a invari\^ancia sob $z^{1/2}$, a proje\c{c}\~ao $\mathrm{PSL}_2(\mathbb{C})\cong\mathrm{SO}_3(\mathbb{C})$ para o referencial $F(s)$, o prolongamento anal\'itico de solu\c{c}\~oes reais na ponte \texttt{slitPlane}, bem como a exist\^encia geral de extens\~oes de Picard--Vessiot, a correspond\^encia de Galois diferencial total e a classifica\c{c}\~ao de subgrupos alg\'ebricos desconexos de $\mathrm{SL}_2(\mathbb{C})$~\cite{vanderput2003,kovacic1986};
+(c)~\emph{Teorema~2:} \texttt{Statement\_T2.lean} exige \texttt{ContDiff R 2} em $\gamma$ e \texttt{IsBishopSolution} em $\mathbb{R}$ ($k_1,k_2\in C^0(\mathbb{R})$); permanecem na camada anal\'itica a desigualdade estrita $>\pi$ em $\mathfrak{su}(2)$ para curvas n\~ao-planares, a norma de Frobenius $\|M_B\|_F$, os raios de Banach e de Banach--Lie, a converg\^encia n\~ao-abeliana da s\'erie de comutadores de Magnus~\cite{moan2008,casas2007,lakos2023}, e a identifica\c{c}\~ao de $\sqrt{\Omega_{10}^2+\Omega_{20}^2+\Omega_{21}^2}$ com $\|\Omega\|_2$ para $\Omega\in\mathfrak{so}(3)$ gen\'erica fora de \texttt{bishopMatrix};
+(d)~\emph{Teorema~4:} \texttt{Statement\_T4.lean} enuncia diferenciabilidade complexa separada e N\'ivel~2 (\texttt{FrameClosureLocus}), complementado pela holomorfia conjunta via Lema de Osgood~\cite{osgood1899} em \texttt{Proof\_CategoryA\_Part2.lean};
+(e)~\emph{Teorema~5:} \texttt{Statement\_T5.lean} formaliza $\partial^2_{\kappa_0}\Delta(0,\alpha)=-2\pi^2 J_0(2\alpha)^2$ e as obstru\c{c}\~oes dos Casos~1--3 (sendo o Caso~3 assint\'otico em $\infty$); em \texttt{Proof\_CategoryB\_Liouvillian.lean}, a ponte \texttt{theorem5\_floquetTrace\_germ\_tower\_obstruction} \'e estritamente condicional \`a hip\'otese abstrata expl\'icita \texttt{hnonliouv} sobre um anel abstrato de germes e um subanel de fun\c{c}\~oes inteiras (sem encadear no kernel o resultado de Kovacic para Bessel $\nu=0$ sobre $\mathbb{C}(\alpha)$);
+(f)~\emph{Teorema~6:} \texttt{Statement\_T6.lean} (\texttt{theorem6\_full}) formaliza a EDO de Struve, $\mathbf{H}_0\notin\ker\mathcal{L}_0$, $\operatorname{Im}J_0=\operatorname{Im}\mathbf{H}_0=0$, a varia\c{c}\~ao de 1.\textsuperscript{a} ordem de $\Delta\gamma$, a redu\c{c}\~ao $\Delta\gamma_2\equiv 0$ sobre $\Delta=2$, o suporte de Fourier infinito ($n\ge 2\alpha^2$) e a cota super-exponencial (com exclus\~ao $g\in\{0,1\}$ em \texttt{Proof\_CategoryB\_FiniteGapObstruction.lean}); residem integralmente na camada anal\'itica a f\'ormula de varia\c{c}\~ao de par\^ametros ($\le\mathbb{G}_a^2$), a conclus\~ao de n\~ao-Liouvillianidade em 1.\textsuperscript{a} ordem de $\Delta\gamma$ em $\mathcal{C}_{\mathrm{reg}}$, a observa\c{c}\~ao complementar sobre o ramo $\Delta=-2$, o fluxo $g=2$ e toda a exclus\~ao \emph{finite-gap} de g\^enero $g\ge 2$ via f\'ormula de Its--Kotlyarov e ordem de Nevanlinna~\cite{grinevich1997,its1976,matveev2008,gesztesy2003,bertola2017,hayman1964,nevanlinna1970}.\par}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{7.8cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+Tema / Enunciado Formal & Resultados Verificados no Kernel Lean~4 + Mathlib~v4.21.0 & M\'odulos \texttt{.lean} \\
+\midrule
+Periodicidade Global e Unicidade em $\mathrm{SE}(3)$ & Equival\^encia ($\leftrightarrow$) em Frenet--Serret ($C^\infty$, $\kappa>0$) e implica\c{c}\~ao direta ($\to$) no regime cl\'assico de Bishop; unicidade global em $\mathrm{SE}(3)$; exist\^encia de referencial de Bishop e preserva\c{c}\~ao de produtos internos pelo transporte paralelo. & \texttt{Proof\_\allowbreak Periodicity}, \texttt{Proof\_\allowbreak CategoryA\_\allowbreak Part1}, \texttt{Proof\_\allowbreak CategoryA\_\allowbreak Part2}. \\
+Teorema~1 (\texttt{Statement\_T1}) & Ponte construtiva em \texttt{Complex.slitPlane} e em arco aberto; exclus\~ao dos Casos~1 (Riccati racional), 2 (\texttt{kovacic\allowbreak L3LogDeriv} sem corte de ramo) e 3 (limites de singularidade irregular em $0$ e $\infty$) sob $\kappa_0>0, \alpha\neq 0$. & \texttt{Statement\_T1}, \texttt{Proof\_\allowbreak T1\_\allowbreak Case1}, \texttt{Proof\_\allowbreak T1\_\allowbreak Case2}, \texttt{Proof\_\allowbreak FormalBridges\_\allowbreak SE3}, \texttt{Proof\_\allowbreak CategoryA\_\allowbreak Part1}, \texttt{KovacicCommon}, \texttt{MainProof}. \\
+Teorema~2 (\texttt{Statement\_T2}) & Normas espectrais $\|\Omega_B\|_2=\kappa$ em $\mathfrak{so}(3)$ e $\|M_B\|_2=\kappa/2$ em $\mathfrak{su}(2)$; prova autocontida de Fenchel $\int_0^L\kappa\,ds\ge 2\pi>\pi$~\cite{horn1971} ($\gamma\in C^2$, $k_1,k_2\in C^0$); colapso abeliano no c\'irculo unit\'ario; s\'erie de Mercator $\log(1+(U-1))$; evita\c{c}\~ao do \emph{cut locus} e inversa de Rodrigues em $\mathrm{SO}(3)$ sob $\int\|\Omega\|_2<\pi$. & \texttt{Statement\_T2}, \texttt{Proof\_\allowbreak T2\_\allowbreak Fenchel}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak MagnusSpectral}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak Magnus\allowbreak Convergence}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak MagnusPi}. \\
+Teorema~3 (\texttt{Statement\_T3}) & Caracteriza\c{c}\~ao nos regimes Frenet $C^\infty$, Bishop $L^1$ (Carath\'eodory), Bishop $C^\infty$ e refinamento $C^{1,1}$ sob cota pontual em $[0,L]$; converg\^encia absoluta e cota $R_N\le K_L^N/N!$; testemunhas formais C1, N1, N3 e C2 (em par\^ametro $t$). & \texttt{Statement\_T3}, \texttt{Proof\_\allowbreak T3\_\allowbreak ChenBounds}, \texttt{Proof\_\allowbreak T3\_\allowbreak SpinorODE}, \texttt{Proof\_\allowbreak T3\_\allowbreak Equiv}, \texttt{Proof\_\allowbreak FormalBridges\_\allowbreak SE3}, \texttt{Proof\_\allowbreak CategoryA\_\allowbreak Part1}, \texttt{Proof\_\allowbreak CategoryA\_\allowbreak Part2}. \\
+Teorema~4 (\texttt{Statement\_T4}) & Holomorfia conjunta de $\Delta$ em $\mathbb{C}\times\mathbb{C}$ via Lema de Osgood; cota $2e^{\pi|\kappa_0|+4|\alpha|}$; eixo $\alpha=0$ ($2\cos(\pi\kappa_0)$); densidade de Zariski em $\mathbb{R}^2$; n\~ao-algebricidade global de N\'ivel~2 (e de N\'ivel~3 via c\'irculos planares no eixo $\alpha=0$); caracteriza\c{c}\~ao do ramo $\Delta=-2$. & \texttt{Statement\_T4}, \texttt{Proof\_\allowbreak T4\_\allowbreak Axis}, \texttt{Proof\_\allowbreak T4\_\allowbreak Analytic}, \texttt{Proof\_\allowbreak T4\_\allowbreak Locus}, \texttt{Proof\_\allowbreak FormalBridges\_\allowbreak SE3}, \texttt{Proof\_\allowbreak CategoryA\_\allowbreak Part1}, \texttt{Proof\_\allowbreak CategoryA\_\allowbreak Part2}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak MagnusSpectral}. \\
+Teorema~5 (\texttt{Statement\_T5}) & Identidade $\partial^2_{\kappa_0}\Delta(0,\alpha)=-2\pi^2 J_0(2\alpha)^2$ em $\mathbb{C}$; EDO de Bessel $\nu=0$ e ponte Riccati sem corte de ramo; exclus\~ao dos Casos~1--2 e assint\'otica do Caso~3; redu\c{c}\~ao condicional (\texttt{hnonliouv}) de torres de germes regulares sobre anel abstrato. & \texttt{Statement\_T5}, \texttt{Proof\_\allowbreak T5\_\allowbreak BesselDeriv}, \texttt{Proof\_\allowbreak T5\_\allowbreak Case1}, \texttt{Proof\_\allowbreak T5\_\allowbreak Case2}, \texttt{Proof\_\allowbreak FormalBridges\_\allowbreak SE3}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak Liouvillian}, \texttt{KovacicCommon}, \texttt{MainProof}. \\
+Teorema~6 (\texttt{Statement\_T6}) & EDO n\~ao-homog\^enea para $\mathbf{H}_0$ ($\mathbf{H}_0\notin\ker\mathcal{L}_0$); varia\c{c}\~ao de 1.\textsuperscript{a} ordem de $\Delta\gamma$ em $\kappa_0=0$; redu\c{c}\~ao $\Delta\gamma_2\equiv 0$ no ramo $\Delta=2$; suporte de Fourier infinito ($n\ge 2\alpha^2$) e cota $|J_n(2\alpha)|\le\frac{|\alpha|^n}{n!}e^{\alpha^2}$; exclus\~ao el\'iptica via Liouville, n\~ao-racionalidade trigonom\'etrica, independ\^encia linear de $\{\psi^{(n)}\}_{n\ge 0}$ e exclus\~ao de $g\in\{0,1\}$ (exclus\~ao $g\ge 2$ na camada anal\'itica). & \texttt{Statement\_T6}, \texttt{Proof\_\allowbreak Theorem6\_\allowbreak Residual}, \texttt{Proof\_\allowbreak CategoryA\_\allowbreak Part1}, \texttt{Proof\_\allowbreak CategoryA\_\allowbreak Part2}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak MagnusSpectral}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak Kovacic\allowbreak Structure}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak FiniteGap\allowbreak Obstruction}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak PicardVessiot\allowbreak Existence}. \\
+Estrutura de Picard--Vessiot e $\mathrm{SL}_2(\mathbb{C})$ & Exist\^encia de ideais diferenciais maximais via Zorn; const\^ancia do wronskiano ($\det\rho(\sigma)=1$); invariantes de Galois dos Casos~1--3; solubilidade de Borel/diedral, n\~ao-solubilidade de $\mathrm{SL}_2(\mathbb{C})$; simplicidade e classifica\c{c}\~ao das sub\'algebras de Lie de $\mathfrak{sl}_2(\mathbb{C})$. & \texttt{Proof\_\allowbreak CategoryB\_\allowbreak PicardVessiot}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak Kovacic\allowbreak Structure}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak SL2\allowbreak Classification}, \texttt{Proof\_\allowbreak CategoryB\_\allowbreak Picard\allowbreak Vessiot\allowbreak Existence}. \\
+\bottomrule
+\end{tabular}
+\caption{Cobertura da formaliza\c{c}\~ao em Lean~4 + Mathlib~v4.21.0 (36 arquivos \texttt{.lean}, incluindo os 6 enunciados separados em \texttt{Statements/Statement\_T1..T6.lean}, zero \texttt{sorry}, axiomas \texttt{\{propext, Classical.choice, Quot.sound\}}).}
+\label{tab:cobertura}
+\end{table}
+
+\clearpage
+
+{\raggedright
+\bibliographystyle{plain}
+\bibliography{Problema_da_Curva_Fechada_R3}
+}
+
+\end{document}
